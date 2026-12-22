@@ -84,6 +84,7 @@ function normalize(r) {
     equipamiento: r.equipamiento || "",
     comentarios: r.comentarios || r.comentario || "",
     fichaAntigua: r.ficha_antigua || "",
+    fila: r, // la fila entera, para columnas que solo usa la web Showroom (giro, maletero, historial, uso)
   };
   car.sil = SIL_BY_BODY[car.carroceria.toLowerCase()] || "berlina";
   return car;
@@ -154,9 +155,10 @@ async function driveFolder(id) {
   const entries = [...(await res.text()).matchAll(/<a href="https:\/\/drive\.google\.com\/(file\/d|drive\/folders)\/([\w-]+)[^"]*"[^>]*>[\s\S]*?flip-entry-title">([^<]*)</g)]
     .map(([, kind, id, name]) => ({ folder: kind !== "file/d", id, name: name.trim() }))
     .sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
+  const fotos = entries.filter(e => !e.folder && !/\.(mp4|mov|avi|pdf|docx?|txt)$/i.test(e.name));
   return {
-    fotos: entries.filter(e => !e.folder && !/\.(mp4|mov|avi|pdf|docx?|txt)$/i.test(e.name))
-      .map(e => `https://drive.google.com/thumbnail?id=${e.id}&sz=w1600`),
+    fotos: fotos.map(e => `https://drive.google.com/thumbnail?id=${e.id}&sz=w1600`),
+    nombres: fotos.map(e => e.name),
     carpetas: entries.filter(e => e.folder),
   };
 }
@@ -180,19 +182,22 @@ async function expandDriveFolders(cars) {
       const sub = madre.find(f => slug(f.name) === c.id);
       if (sub) c.fotos = [DRIVE_FOLDER + sub.id];
     }
-    const out = [];
+    const out = [], nombres = [];
     for (const u of c.fotos) {
-      if (!u.startsWith(DRIVE_FOLDER)) { out.push(u); continue; }
+      if (!u.startsWith(DRIVE_FOLDER)) { out.push(u); nombres.push(""); continue; }
       try {
-        const { fotos } = await driveFolder(u.slice(DRIVE_FOLDER.length));
+        const { fotos, nombres: nf, carpetas } = await driveFolder(u.slice(DRIVE_FOLDER.length));
+        // Subcarpeta «daños» del coche: fotos de detalle para el mapa de daños de la web Showroom.
+        c.danosCarpeta ||= carpetas.find(f => /^(da[ñn]os?|desperfectos|detalles?)$/i.test(f.name.normalize("NFC").trim()))?.id;
         if (!fotos.length) throw new Error("vacía o no pública");
-        out.push(...fotos);
+        out.push(...fotos); nombres.push(...nf);
         console.log(`Carpeta de Drive (${c.id}): ${fotos.length} fotos`);
       } catch (e) {
         console.warn(`Carpeta de Drive no leída (${c.id}): compártela con "cualquier persona con el enlace" (${e.message})`);
       }
     }
     c.fotos = out;
+    c.nombres = nombres;
   }
 }
 
@@ -232,6 +237,7 @@ async function repoPhotos(cars) {
       if (files.length) {
         await cp(`fotos/${c.id}`, `${DIST}/fotos/${c.id}`, { recursive: true });
         c.fotos = files.map(f => `/fotos/${c.id}/${f}`);
+        c.nombres = files;
       }
     } catch {}
   }
@@ -285,6 +291,12 @@ await expandDriveFolders(cars);
 await localizePhotos(cars);
 await repoPhotos(cars);
 await optimizePhotos(cars);
+// Tercera salida: la web «Showroom» de prueba (mismos coches y fotos, otro diseño). No genera nada de las webs publicadas.
+if (process.env.VARIANTE === "showroom") {
+  const { buildShowroom } = await import("./showroom/build.mjs");
+  await buildShowroom({ cars, cfg, DIST, driveFolder, localizePhotos, optimizePhotos });
+  process.exit(0);
+}
 // El CSS va dentro de cada página: es pequeño y así no bloquea el primer pintado.
 const css = (await readFile("src/styles.css", "utf8")).replace(/\n\s*/g, "\n");
 const finish = html => withBase(html.replace('<link rel="stylesheet" href="/styles.css">', `<style>${css}</style>`));

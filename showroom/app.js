@@ -1,0 +1,503 @@
+// Web «Showroom»: todo sale de window.MC, que genera build.mjs con la hoja de coches y las fotos de Drive.
+{
+const {cfg:CFG,cars:C}=window.MC;
+const $=s=>document.getElementById(s);
+const th=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const eu=n=>th(n)+" €";
+const kmf=k=>k==null?"Km a consultar":th(k)+" km";
+const name=c=>c.m+" "+c.mo;
+const by=id=>C.find(c=>c.id===id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const wa=t=>`https://wa.me/${CFG.wa}?text=${encodeURIComponent(t)}`;
+const fichaUrl=c=>`${CFG.url}/#coche-${c.id}`;
+const NOW_Y=new Date().getFullYear();
+const newest=C.length?C.reduce((a,b)=>b.ord>a.ord?b:a):null;
+
+/* fotos: {b: ruta sin "-ancho.webp", w:[anchos]} o {s: url} */
+const purl=(im,w=800)=>!im?"img/sin-foto.svg":im.s||`${im.b}-${im.w.find(x=>x>=w)||im.w[im.w.length-1]}.webp`;
+const pic=(im,w=800,sizes="100vw")=>!im?`src="img/sin-foto.svg"`:im.s?`src="${esc(im.s)}"`:`src="${purl(im,w)}" srcset="${im.w.map(x=>`${im.b}-${x}.webp ${x}w`).join(", ")}" sizes="${sizes}"`;
+
+const IC={tel:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',bell:'<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',share:'<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>',
+check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
+wa:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z"/></svg>',
+play:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+pause:'<svg class="i" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg>',
+back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>'};
+
+/* precios para el buscador y el test */
+const PR=C.map(c=>c.p),PMIN=PR.length?Math.floor(Math.min(...PR)/500)*500:0,PMAX=PR.length?Math.ceil(Math.max(...PR)/500)*500:10000;
+const YMIN=C.length?Math.min(...C.map(c=>c.y||NOW_Y)):NOW_Y-10,YMAX=NOW_Y;
+const ORDEN_TIPOS=["Berlina","SUV","Familiar","Monovolumen","Furgoneta","Coupé","Cabrio","Camper"];
+const TIPOS=["Todos",...[...new Set(C.map(c=>c.c).filter(Boolean))].sort((a,b)=>((ORDEN_TIPOS.indexOf(a)+99)%99)-((ORDEN_TIPOS.indexOf(b)+99)%99))];
+
+let st={pmax:PMAX,tipo:"Todos",sort:"new",onlyfav:false,fav:[],cmp:[],q:{uso:null,pres:null,cambio:null}};
+try{const s=JSON.parse(localStorage.getItem("mcFav")||"{}");if(s.fav)st.fav=s.fav.filter(by);}catch(e){}
+const save=()=>{try{localStorage.setItem("mcFav",JSON.stringify({fav:st.fav}))}catch(e){}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* correos: se guardan en la pestaña «Clientes web» de la hoja (Apps Script) */
+const MAIL=(()=>{try{return JSON.parse(localStorage.getItem("mcMail")||"null")}catch(e){return null}})()||{};
+const saveMail=()=>{try{localStorage.setItem("mcMail",JSON.stringify(MAIL))}catch(e){}};
+const cocheTxt=c=>c?`${name(c)} ${c.y||""} · ${eu(c.p)} (${c.id})`:"";
+async function enviar(d,form){
+  if(form&&form.elements.web&&form.elements.web.value)return true; // relleno por un robot
+  if(!CFG.form)return false;
+  try{await fetch(CFG.form,{method:"POST",mode:"no-cors",body:new URLSearchParams({...d,pagina:location.href.slice(0,200)})});return true}catch(e){return false}
+}
+const FALLO=`No hemos podido guardarlo ahora mismo. Escríbenos por WhatsApp al ${CFG.telf} y te apuntamos.`;
+document.querySelectorAll("[id$=email],#fmail").forEach(i=>{if(MAIL.correo)i.value=MAIL.correo});
+
+/* cabecera */
+const hd=$("hd");
+addEventListener("scroll",()=>hd.classList.toggle("solid",!$("vInicio").hidden?scrollY>60:true),{passive:true});
+
+/* portada */
+const HERO=(()=>{const con=C.filter(c=>c.ph.length);const d=con.filter(c=>c.dest);return (d.length?d:con).slice(0,5)})();
+const hcap=c=>`${name(c)}${c.y?" "+c.y:""} · ${eu(c.p)}`;
+$("slides").innerHTML=HERO.map((c,i)=>`<div class="sl${i?"":" on"}"><img ${pic(c.ph[0],1600)} alt="${esc(hcap(c))}" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join("");
+$("dots").innerHTML=HERO.length>1?HERO.map((c,i)=>`<button class="${i?"":"on"}" aria-label="Ver ${esc(hcap(c))}" data-i="${i}"></button>`).join(""):"";
+let hi=0,ht;
+const goSlide=i=>{if(!HERO.length)return;hi=i;[...$("slides").children].forEach((s,k)=>s.classList.toggle("on",k===i));[...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===i));$("capt").textContent=hcap(HERO[i]);};
+const loop=()=>{clearInterval(ht);if(!reduce&&HERO.length>1)ht=setInterval(()=>goSlide((hi+1)%HERO.length),6500)};
+$("dots").onclick=e=>{const b=e.target.closest("button");if(b){goSlide(+b.dataset.i);loop()}};
+goSlide(0);loop();
+$("capt").onclick=()=>{if(HERO[hi])location.hash="coche-"+HERO[hi].id};$("capt").style.cursor="pointer";
+$("tick").innerHTML=Array(2).fill([`${C.length} coches en stock`,"Gíralos en 360°","Nos encargamos del cambio de nombre","Garantía según condiciones de venta","Reserva tu prueba por WhatsApp",`${CFG.dir} · Esparreguera`].map(t=>`<span>${esc(t)}</span>`).join("")).join("");
+$("tipos").innerHTML=TIPOS.map(t=>`<button type="button" class="chip" aria-pressed="${t===st.tipo}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+$("tipos").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.tipo=b.dataset.t;[...$("tipos").children].forEach(x=>x.setAttribute("aria-pressed",x===b));renderStock()};
+Object.assign($("pmax"),{min:PMIN,max:PMAX,value:PMAX});
+$("pmax").oninput=e=>{st.pmax=+e.target.value;renderStock()};
+$("finder").onsubmit=e=>{e.preventDefault();if(st.onlyfav)setOnlyFav(false);$("stock").scrollIntoView()};
+
+/* visor 360: fundido entre las fotos de la vuelta */
+function viewer(el,frames,label,opts={}){
+  const n=frames.length;
+  el.innerHTML=`<div class="v360" tabindex="0" role="img" aria-label="Vista 360 de ${esc(label)}. Usa las flechas para girar.">
+  ${frames.map((im,i)=>`<img class="sh" ${pic(im,1024,"(max-width:900px) 100vw, 60vw")} alt="" ${i>1?'loading="lazy"':""} draggable="false">`).join("")}
+  <span class="deg">360°</span>
+  <svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="rgba(20,30,38,.74)"/><circle cx="26" cy="26" r="14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3"/><circle class="dot" cx="26" cy="12" r="4" fill="#7db6f0"/></svg>
+  <div class="coach"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="ar l" d="M22 30 l-12 8 l12 8" /><path class="ar r" d="M98 30 l12 8 l-12 8"/><g class="hand"><path d="M54 20 q0-6 6-6 q6 0 6 6 v16 l2-1 q6-2 7 4 l1 2 q6-1 7 5 v8 q0 14-14 16 h-8 q-8 0-12-7 l-8-13 q-3-5 2-7 q4-2 7 2 l4 5 z" fill="#fff" stroke="#0a0f13" stroke-width="2.5" stroke-linejoin="round"/></g></svg><span>Arrastra para girar el coche</span></div>
+  <div class="ctrl"><button class="pp" aria-label="Pausar giro">${IC.pause}</button></div></div>`;
+  const v=el.firstElementChild,imgs=[...v.querySelectorAll("img.sh")],dot=v.querySelector(".dot"),pp=v.querySelector(".pp"),hint=v.querySelector(".coach");
+  let pos=0,auto=!reduce&&opts.auto!==false,drag=null,last=0,raf,prev=0,vel=0,target=null,hold=0,ease=null;
+  const draw=()=>{const p=((pos%n)+n)%n;let i=Math.floor(p),f=p-i;if(f>.999){i=(i+1)%n;f=0}const j=(i+1)%n;
+    imgs.forEach((im,k)=>{im.style.opacity=k===i?1:k===j?f:0;im.style.zIndex=k===j?2:1});
+    const a=p/n*Math.PI*2;dot.setAttribute("cx",26+14*Math.sin(a));dot.setAttribute("cy",26-14*Math.cos(a));};
+  const setAuto=a=>{auto=a;hold=0;ease=null;pp.innerHTML=a?IC.pause:IC.play;pp.setAttribute("aria-label",a?"Pausar giro":"Girar solo")};
+  const io=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+  const tick=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+    if(dt&&!drag){
+      if(target!==null){pos+=(target-pos)*Math.min(1,dt*9);if(Math.abs(target-pos)<.003){pos=target;target=null}}
+      else if(auto){
+        if(ease){ease.t+=dt/0.9;if(ease.t>=1){pos=ease.to;ease=null;hold=0}else pos=ease.from+io(ease.t)*(ease.to-ease.from)}
+        else{hold+=dt;if(hold>1.3){const from=Math.round(pos);ease={from,to:from+1,t:0}}}
+      }
+    }
+    if(dt){const inst=(pos-prev)/dt;vel+=(inst-vel)*Math.min(1,dt*12)}prev=pos;draw();raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);setAuto(auto);
+  v.addEventListener("pointerdown",e=>{if(e.target.closest(".ctrl"))return;drag={x:e.clientX,p:pos};target=null;v.classList.add("drag");v.setPointerCapture(e.pointerId);hint.classList.add("off");setAuto(false)});
+  v.addEventListener("pointermove",e=>{if(!drag)return;pos=drag.p-(e.clientX-drag.x)/(v.clientWidth/(n*0.9))});
+  const up=()=>{if(!drag)return;drag=null;v.classList.remove("drag");const fl=Math.max(-2,Math.min(2,vel*0.18));target=Math.round(pos+fl)};
+  v.addEventListener("pointerup",up);v.addEventListener("pointercancel",up);
+  v.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();setAuto(false);target=Math.round(target??pos)+(e.key==="ArrowLeft"?-1:1)}});
+  pp.onclick=()=>setAuto(!auto);
+  draw();
+  return ()=>cancelAnimationFrame(raf);
+}
+const frames=c=>c.g.map(i=>c.ph[i]).filter(Boolean);
+const G360=(()=>{const L=C.filter(c=>c.g.length>=5);return [...L.filter(c=>c.dest),...L.filter(c=>!c.dest)].slice(0,3)})();
+let stopHome=null,homeCar=G360[0]?.id;
+const renderHome360=()=>{if(!G360.length)return;stopHome&&stopHome();const c=by(homeCar);stopHome=viewer($("homeViewer"),frames(c),name(c));
+  $("scName").textContent=name(c)+(c.y?" "+c.y:"");$("scPrice").textContent=eu(c.p);
+  $("g360cars").innerHTML=(G360.length>1?G360.map(x=>`<button class="chip" aria-pressed="${x.id===homeCar}" data-id="${x.id}">${esc(name(x))}</button>`).join(""):"")+`<a class="btn or" href="#coche-${c.id}">Ver ficha</a>`;};
+$("g360cars").onclick=e=>{const b=e.target.closest("button");if(b){homeCar=b.dataset.id;renderHome360()}};
+if(G360.length){$("giro").hidden=false;renderHome360()}
+
+/* tarjetas */
+const card=c=>{const f=st.fav.includes(c.id),k=st.cmp.includes(c.id);
+  const badge=c.est==="reservado"?'<span class="badge r">Reservado</span>':newest&&c.id===newest.id?'<span class="badge">Recién llegado</span>':c.e==="ECO"||c.e==="0"?`<span class="badge g">Etiqueta ${c.e==="0"?"0 emisiones":"ECO"}</span>`:"";
+  const sz="(max-width:700px) 92vw, (max-width:1100px) 46vw, 400px";
+  return `<article class="card">
+  <div class="ph"><img ${pic(c.ph[0],640,sz)} alt="${esc(name(c))}" loading="lazy">${c.ph[1]?`<img ${pic(c.ph[1],640,sz)} alt="" loading="lazy">`:""}
+  ${badge}
+  ${c.g.length>=5?'<span class="v3d">360°</span>':""}</div>
+  <button class="fav" data-fav="${c.id}" aria-pressed="${f}" aria-label="Guardar ${esc(name(c))} en favoritos">${IC.heart}</button>
+  <div class="bd"><h3><a href="#coche-${c.id}">${esc(name(c))}</a></h3>
+  <div class="specs">${[c.y,kmf(c.km),c.f,c.t].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+  <div class="prow"><span class="price">${eu(c.p)}</span>
+  <label class="cmp"><input type="checkbox" data-cmp="${c.id}" ${k?"checked":""}> Comparar</label></div></div></article>`;};
+const sorters={new:(a,b)=>b.ord-a.ord,pa:(a,b)=>a.p-b.p,pd:(a,b)=>b.p-a.p,km:(a,b)=>(a.km??1e9)-(b.km??1e9),y:(a,b)=>(b.y||0)-(a.y||0)};
+const resv=(a,b)=>(a.est==="reservado")-(b.est==="reservado");
+function renderStock(){
+  $("pout").textContent=st.pmax>=PMAX?"Sin límite":"hasta "+eu(st.pmax);
+  const base=C.filter(c=>c.p<=st.pmax&&(st.tipo==="Todos"||c.c===st.tipo));
+  const L=base.filter(c=>!st.onlyfav||st.fav.includes(c.id)).sort((a,b)=>resv(a,b)||sorters[st.sort](a,b));
+  $("fgo").textContent=`Ver ${base.length} ${base.length===1?"coche":"coches"}`;
+  $("count").innerHTML=st.onlyfav?`<em>${L.length}</em> ${L.length===1?"favorito":"favoritos"}`:`<em>${L.length}</em> ${L.length===1?"coche":"coches"} para ti`;
+  $("cards").innerHTML=L.length?L.map(card).join(""):st.onlyfav?`<div class="empty"><h3>Aún no tienes favoritos${base.length<C.length?" con estos filtros":""}</h3><p class="mut">Toca el corazón de cualquier coche para guardarlo aquí.</p><button class="btn or" type="button" id="offfav">Ver todos los coches</button></div>`:`<div class="empty"><h3>Ahora mismo no hay ninguno así</h3><p class="mut">Amplía el presupuesto o escríbenos: te avisamos cuando entre uno.</p><a class="btn wa" href="${wa("Hola, busco un coche "+(st.tipo!=="Todos"?st.tipo.toLowerCase()+" ":"")+(st.pmax<PMAX?"de hasta "+eu(st.pmax):"")+". ¿Me avisáis si entra alguno?")}">Avísame por WhatsApp</a></div>`;
+}
+const setOnlyFav=v=>{st.onlyfav=v;$("onlyfav").setAttribute("aria-pressed",v);renderStock()};
+$("sort").onchange=e=>{st.sort=e.target.value;renderStock()};
+$("onlyfav").onclick=()=>setOnlyFav(!st.onlyfav);
+$("cards").addEventListener("click",e=>{if(e.target.id==="offfav")setOnlyFav(false)});
+$("favnav").onclick=e=>{e.preventDefault();if(location.hash.startsWith("#coche-")||location.hash==="#privacidad")location.hash="stock";setOnlyFav(true);setTimeout(()=>$("stock").scrollIntoView(),40)};
+let pendFav=null;
+const doFav=id=>{const added=!st.fav.includes(id);st.fav=added?[...st.fav,id]:st.fav.filter(x=>x!==id);save();
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(x=>x.setAttribute("aria-pressed",st.fav.includes(id)));favUI();if(st.onlyfav)renderStock();return added};
+$("fform").addEventListener("submit",async e=>{e.preventDefault();const correo=$("femail").value.trim(),nov=$("fok").checked;
+  const id=pendFav;if(id&&!st.fav.includes(id))doFav(id);
+  MAIL.correo=correo;MAIL.favs=true;MAIL.asked=true;saveMail();
+  const ok=await enviar({tipo:"favoritos",correo,coche:cocheTxt(by(id)),detalles:"Favoritos: "+st.fav.join(", "),acepta_avisos:"sí",acepta_novedades:nov?"sí":"no",
+    texto_aceptado:"Acepto que me escribáis sobre mis coches favoritos."+(nov?" También quiero recibir coches nuevos y novedades.":"")},e.target);
+  if(ok){$("fdlg").close();pendFav=null}else $("fmsg").innerHTML=`<span class="err">${FALLO}</span>`});
+$("fskip").onclick=()=>{MAIL.asked=true;saveMail();$("fdlg").close();pendFav&&doFav(pendFav);pendFav=null};
+$("fx").onclick=()=>{$("fdlg").close();pendFav=null};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();const id=b.dataset.fav;
+  if(!MAIL.asked&&!st.fav.includes(id)){pendFav=id;$("fmsg").textContent="";$("fdlg").showModal();setTimeout(()=>$("femail").focus(),50);return}
+  const added=doFav(id);
+  if(MAIL.favs&&MAIL.correo)enviar({tipo:added?"favorito":"favorito quitado",correo:MAIL.correo,coche:cocheTxt(by(id)),detalles:"Favoritos: "+st.fav.join(", "),acepta_avisos:"sí"})});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.cmp;if(!id)return;
+  if(e.target.checked){if(st.cmp.length>=3){e.target.checked=false;return}st.cmp.push(id)}else st.cmp=st.cmp.filter(x=>x!==id);
+  document.querySelectorAll(`[data-cmp="${id}"]`).forEach(x=>x.checked=st.cmp.includes(id));trayUI()});
+const favUI=()=>{$("favc").hidden=!st.fav.length;$("favc").textContent=st.fav.length};
+const trayUI=()=>{$("tray").classList.toggle("on",st.cmp.length>0);$("trayt").textContent=st.cmp.length<2?"Elige otro para comparar":`${st.cmp.length} coches`;
+  $("trayi").innerHTML=st.cmp.map(id=>`<img src="${purl(by(id).ph[0],320)}" alt="${esc(name(by(id)))}">`).join("");$("cmpgo").disabled=st.cmp.length<2;$("cmpgo").style.opacity=st.cmp.length<2?.5:1};
+$("cmpgo").onclick=()=>{const L=st.cmp.map(by);
+  const best=(f,lo)=>{const vals=L.map(f).filter(v=>v!=null);const b=lo?Math.min(...vals):Math.max(...vals);return v=>v===b&&L.length>1};
+  const rows=[["Precio",c=>c.p,eu,best(c=>c.p,1)],["Año",c=>c.y,v=>v??"Consultar",best(c=>c.y)],["Kilómetros",c=>c.km,kmf,best(c=>c.km,1)],["Potencia",c=>c.cv,v=>v?v+" cv":"Consultar",best(c=>c.cv)],["Combustible",c=>c.f,v=>v||"Consultar",()=>0],["Cambio",c=>c.t,v=>v||"Consultar",()=>0],["Carrocería",c=>c.c,v=>v||"Consultar",()=>0],["Etiqueta",c=>c.e,v=>v||"Consultar",()=>0]];
+  if(L.some(c=>c.consT))rows.push(["Consumo",c=>c.consT,v=>v||"Consultar",()=>0]);
+  if(L.some(c=>c.l))rows.push(["Maletero",c=>c.l,v=>v?th(v)+" l":"Consultar",best(c=>c.l)]);
+  $("cmpt").innerHTML=`<table><tr><th></th>${L.map(c=>`<td class="ct"><img src="${purl(c.ph[0],320)}" alt=""><b>${esc(name(c))}</b><br><a href="#coche-${c.id}">Ver ficha</a></td>`).join("")}</tr>
+  ${rows.map(r=>`<tr><th>${r[0]}</th>${L.map(c=>{const v=r[1](c);return `<td class="${v!=null&&r[3](v)?"best":""}">${esc(r[2](v))}</td>`}).join("")}</tr>`).join("")}</table>
+  <p class="note" style="padding:0 22px 18px">En azul, el mejor dato de cada fila.</p>`;
+  $("dlg").showModal()};
+$("dlgx").onclick=()=>$("dlg").close();
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("cmpt").addEventListener("click",e=>{if(e.target.closest("a"))$("dlg").close()});
+
+/* test: tres preguntas */
+const USES=[["ciudad","Ciudad y diario","Fácil de aparcar, gasta poco","ciudad",11],["familia","Familia y viajes","Sitio y maletero","familia",15],["trabajo","Trabajo y carga","Furgonetas y carga","trabajo",9],["aventura","Escapadas y campo","Camper, 4x4 y caminos","escapadas",13],["placer","Darme un gusto","Potencia y estilo","gusto",7]];
+const QMIN=PMIN,QMAX=PMAX+500,QSTEP=500;
+const Q1=QMIN+(PMAX-QMIN)/3,Q2=QMIN+(PMAX-QMIN)*2/3;
+const tierOf=v=>v>=QMAX?["#2f3c45","Sin límite"]:v<=Q1?["#7db6f0","Económico"]:v<=Q2?["#2a72c4","Equilibrado"]:["#0d56a5","Más completo"];
+let qs=0,qdir="";
+function renderQ(){
+  [0,1,2].forEach(i=>$("pg"+i).classList.toggle("on",i<qs||(qs===3)));
+  $("pgt").textContent=qs<3?`${qs+1} de 3`:"Listo";
+  const back=qs>0?`<button class="lnk" data-act="back">← Atrás</button>`:"";
+  let h="";
+  if(qs===0){h=`<div class="qh"><h3>¿Para qué lo vas a usar sobre todo?</h3><button class="lnk" data-act="skip">Me da igual</button></div>
+    <div class="uses">${USES.map(u=>`<button class="uc" data-use="${u[0]}" aria-pressed="${st.q.uso===u[0]}"><span class="scn" style="--b:${u[4]}%"><img class="bg" src="img/quiz/fondo-${u[3]}.webp" alt=""><span class="mv"><span class="sh"></span><img class="car" src="img/quiz/coche-${u[3]}.webp" alt=""></span></span><span class="t"><b>${u[1]}</b><small>${u[2]}</small></span></button>`).join("")}</div>`}
+  if(qs===1){const v=st.q.pres&&st.q.pres<99999?st.q.pres:Math.round((QMIN+PMAX)/2/QSTEP)*QSTEP;
+    const mid=n=>eu(Math.round(n/500)*500);
+    h=`<div class="qh">${back}<h3>¿Hasta cuánto quieres gastar?</h3><button class="lnk" data-act="any">Me da igual</button></div>
+    <div class="budget" id="bud"><div><div class="bnum" id="bnum"></div><span class="btier" id="btier"></span>
+    <div class="brange"><input type="range" id="qpres" min="${QMIN}" max="${QMAX}" step="${QSTEP}" value="${v}" aria-label="Presupuesto"></div>
+    <div class="bticks"><span>${eu(QMIN)}</span><span>${mid(Q1)}</span><span>${mid(Q2)}</span><span>Sin límite</span></div></div>
+    <div class="bcars"><div class="bcount" id="bcount"></div><div class="bthumbs" id="bthumbs"></div><button class="btn or" data-act="next" style="justify-self:start">Siguiente</button></div></div>`}
+  if(qs===2){h=`<div class="qh">${back}<h3>¿Cambio manual o automático?</h3><button class="lnk" data-act="anyg">Me da igual</button></div>
+    <div class="gears">${["Manual","Automático"].map((g,i)=>`<button class="gc" data-gear="${g}"><span class="gim"><img src="img/quiz/palanca-${i?"automatico":"manual"}.webp" alt=""></span><span class="t"><b>${g}</b><small>${i?"Más cómodo en ciudad y atascos":"El de toda la vida, tú controlas"}</small></span></button>`).join("")}</div>`}
+  if(qs===3&&C.length){const L=C.filter(c=>c.est!=="reservado").map(c=>[c,score(c)]).sort((a,b)=>b[1]-a[1]).slice(0,3),[w]=L[0]||[C[0]];
+    const q=st.q,U=USES.find(u=>u[0]===q.uso);
+    h=`<div class="qh">${back}<h3>Tu coche ideal es…</h3><button class="lnk" data-act="reset">Empezar de nuevo</button></div>
+    <div class="win"><a class="wtop" href="#coche-${w.id}"><img ${pic(w.ph[0],1024,"(max-width:860px) 92vw, 60vw")} alt="${esc(name(w))}"><span class="pct"><span id="pctn">0</span>%<small>encaje</small></span><span class="crown">El que mejor te encaja</span>
+    <div class="wb"><div><div class="mut">${[w.y,kmf(w.km),w.t].filter(Boolean).join(" · ")}</div><h3>${esc(name(w))}</h3></div><span class="price" style="color:var(--acc)">${eu(w.p)}</span></div></a>
+    <div class="wside"><div class="wsum">Has dicho: <b>${U?U[1]:"cualquier uso"}</b>, <b>${q.pres&&q.pres<99999?"hasta "+eu(q.pres):"sin límite de precio"}</b> y <b>${q.cambio&&q.cambio!=="x"?"cambio "+q.cambio.toLowerCase():"cualquier cambio"}</b>.</div>
+    ${L.slice(1).map(([c,s])=>`<a class="rc" href="#coche-${c.id}"><img src="${purl(c.ph[0],320)}" alt=""><div><b>${esc(name(c))}</b><div class="mut" style="font-size:14px">${c.y||""} · ${eu(c.p)}</div></div><div class="match">${s}%<small>encaje</small></div></a>`).join("")}
+    <a class="btn wa" href="${wa("Hola, he hecho el test de la web y me sale el "+name(w)+(w.y?" de "+w.y:"")+". ¿Podría verlo?")}">Preguntar por el ${esc(w.mo)} por WhatsApp</a></div></div>`;
+  }
+  $("stage").innerHTML=`<div class="qn ${qdir}">${h}</div>`;
+  if(qs===1)budUI();
+  if(qs===3&&C.length){const target=Math.max(...C.filter(c=>c.est!=="reservado").map(score),5);let t0;const el=$("pctn");
+    const run=t=>{t0??=t;const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(target*(1-(1-k)**3));if(k<1)requestAnimationFrame(run)};reduce?el.textContent=target:requestAnimationFrame(run)}
+}
+function budUI(){const r=$("qpres"),v=+r.value,any=v>=QMAX,[col,lab]=tierOf(v);
+  $("bud").style.setProperty("--tier",col);
+  $("bnum").textContent=any?"Sin límite":eu(v);$("btier").textContent=lab;
+  const L=C.filter(c=>any||c.p<=v).filter(c=>!st.q.uso||c.tags.includes(st.q.uso));
+  const U=USES.find(u=>u[0]===st.q.uso);
+  $("bcount").innerHTML=`<em>${L.length}</em> ${L.length===1?"coche":"coches"}${U?" para "+U[1].toLowerCase():""} ${any?"":"hasta "+eu(v)}`;
+  $("bthumbs").innerHTML=L.slice(0,7).map(c=>`<img src="${purl(c.ph[0],320)}" alt="${esc(name(c))}">`).join("")+(L.length>7?`<span>+${L.length-7}</span>`:"")+(L.length?"":`<span style="grid-column:1/-1;aspect-ratio:auto;padding:18px">Sube un poco el presupuesto</span>`)}
+const go=(n,d)=>{qs=n;qdir=d<0?"back":"";renderQ();if(innerWidth<900)$("test").scrollIntoView({behavior:reduce?"auto":"smooth"})};
+$("stage").addEventListener("click",e=>{const u=e.target.closest("[data-use]"),g=e.target.closest("[data-gear]"),a=e.target.closest("[data-act]");
+  if(u){st.q.uso=u.dataset.use;go(1,1)}
+  else if(g){st.q.cambio=g.dataset.gear;go(3,1)}
+  else if(a){const k=a.dataset.act;
+    if(k==="back")go(qs-1,-1);
+    if(k==="skip"){st.q.uso=null;go(1,1)}
+    if(k==="next"){const v=+$("qpres").value;st.q.pres=v>=QMAX?99999:v;go(2,1)}
+    if(k==="any"){st.q.pres=99999;go(2,1)}
+    if(k==="anyg"){st.q.cambio="x";go(3,1)}
+    if(k==="reset"){st.q={uso:null,pres:null,cambio:null};go(0,-1)}}});
+$("stage").addEventListener("input",e=>{if(e.target.id==="qpres")budUI()});
+function score(c){let s=0,q=st.q;
+  s+=q.uso?(c.tags.includes(q.uso)?40:0):20;
+  s+=q.pres?(c.p<=q.pres?30-Math.min(10,(q.pres-c.p)/q.pres*25):-20):15;
+  s+=q.cambio&&q.cambio!=="x"?(c.t===q.cambio?15:0):12;
+  s+=((c.y||YMIN)-YMIN)/Math.max(1,YMAX-YMIN)*15;return Math.max(5,Math.min(98,Math.round(s)))}
+
+/* ¿Cabe lo mío? (litros de la columna «maletero» de la hoja) */
+const SH=(p,a="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${a}>${p}</svg>`;
+const ITEMS=[
+ ["carrito","Carrito de bebé",130,0,'<circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M3 4h3l2 9h10l2-6H7"/>'],
+ ["compra","Compra semanal",60,0,'<path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
+ ["maletas","2 maletas grandes",180,0,'<rect x="6" y="7" width="12" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/>'],
+ ["perro","Perro grande (jaula)",220,0,'<path d="M4 20V10l4-4 3 3h5l4 4v7"/><path d="M8 20v-5h8v5"/>'],
+ ["bici","Bici de adulto",300,1,'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8h-2M13 8l-3 8"/>'],
+ ["golf","Palos de golf",130,1,'<path d="M12 21V3l6 3-6 3"/><path d="M8 21h8"/>'],
+ ["silla","Silla de ruedas plegada",140,0,'<circle cx="10" cy="17" r="4"/><path d="M10 4v9h6l2 6M10 9h6"/>'],
+ ["obra","Material de obra",1500,1,'<rect x="3" y="12" width="18" height="8"/><path d="M6 12V8h12v4M3 16h18"/>']];
+let FITSEL=["carrito","compra"];
+const FITC=C.filter(c=>c.l);
+const SCALE=Math.max(1300,...FITC.map(c=>c.L||c.l));
+const fitOf=c=>{const l=c.l,L=c.L||c.l,sel=ITEMS.filter(i=>FITSEL.includes(i[0])),need=sel.reduce((a,i)=>a+i[2],0),long=sel.some(i=>i[3]);
+  const v=!sel.length?"":need<=l&&(!long||l>=1000)?"y":need<=L&&(L>l||!long)?"m":"n";return {l,L,sel,need,v}};
+const trunk=c=>{const f=fitOf(c);let x=0;
+  const w=v=>Math.min(v,SCALE)/SCALE*100;
+  return `<div class="trunk" aria-hidden="true"><span class="t2" style="width:${w(f.L)}%"></span><span class="t1" style="width:${w(f.l)}%"></span>${f.sel.map(i=>{const left=x;x+=i[2];return `<span class="it${x>f.L?" over":""}" style="left:calc(${w(left)}% + 2px);width:calc(${Math.max(0,w(x)-w(left))}% - 4px)" title="${i[1]}">${SH(i[4])}</span>`}).join("")}</div>`};
+const VD={y:["y","Cabe"],m:["m","Abatiendo asientos"],n:["n","No cabe"]};
+const fitRow=(c,link=true)=>{const f=fitOf(c),v=VD[f.v];
+  return `<${link?`a href="#coche-${c.id}"`:"div"} class="fr${f.v==="n"?" no":""}"><span class="n"><b>${esc(name(c))}</b><small>${th(f.l)} l${c.L?` · ${th(f.L)} l abatidos`:""}</small></span>${trunk(c)}<span class="vd ${v?v[0]:""}">${v?v[1]:"Elige qué llevas"}</span></${link?"a":"div"}>`};
+function renderFit(){
+  $("fitc").innerHTML=ITEMS.map(i=>`<button class="chip" aria-pressed="${FITSEL.includes(i[0])}" data-it="${i[0]}">${SH(i[4])}${i[1]}</button>`).join("");
+  const ord={y:0,m:1,n:2,"":3};
+  $("fitl").innerHTML=[...FITC].sort((a,b)=>ord[fitOf(a).v]-ord[fitOf(b).v]||a.l-b.l).map(c=>fitRow(c)).join("");
+  const fb=$("fitBox");if(fb){const c=by(fb.dataset.id);fb.querySelector(".frw").innerHTML=fitRow(c,false);fb.querySelector(".fsel").textContent=FITSEL.length?ITEMS.filter(i=>FITSEL.includes(i[0])).map(i=>i[1].toLowerCase()).join(", "):"nada marcado"}}
+$("fitc").onclick=e=>{const b=e.target.closest("[data-it]");if(!b)return;const k=b.dataset.it;FITSEL=FITSEL.includes(k)?FITSEL.filter(x=>x!==k):[...FITSEL,k];renderFit()};
+if(FITC.length)$("cabe").hidden=false;
+
+/* ficha */
+const DAYS=["dom","lun","mar","mié","jue","vie","sáb"];
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+let stopF=null;
+function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
+  stopF&&stopF();stopF=null;
+  const fotos=c.ph.length?c.ph:[null];
+  const has360=c.g.length>=5;
+  const sims=C.filter(x=>x.id!==c.id).sort((a,b)=>Math.abs(a.p-c.p)-Math.abs(b.p-c.p)).slice(0,4);
+  const kv=[["Año",c.y],["Kilómetros",c.km==null?"Consultar":th(c.km)],["Potencia",c.cv?c.cv+" cv":null],["Combustible",c.f],["Cambio",c.t],["Etiqueta",c.e||"Consultar"],["Carrocería",c.c],["Consumo",c.consT]].filter(x=>x[1]!=null&&x[1]!=="");
+  $("vFicha").innerHTML=`<section class="band ficha"><div class="wrap">
+  <a class="back" href="#stock">${IC.back} Todos los coches</a>
+  <div class="fg"><div>
+    ${has360?'<div id="fv"></div><h3 style="margin:26px 0 12px">Fotos</h3>':""}
+    <div id="fp"><div class="gal" id="gal">${fotos.map((f,i)=>`<img ${pic(f,1024,"(max-width:900px) 100vw, 60vw")} alt="${esc(name(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
+    ${fotos.length>1?`<div class="thumbs" id="thumbs">${fotos.map((f,i)=>`<button class="${i?"":"on"}" data-i="${i}" aria-label="Foto ${i+1}"><img src="${purl(f,320)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
+  </div>
+  <aside class="side">
+    <div><div class="mut">${esc(c.v)}</div><h1>${esc(name(c))}</h1>${c.est==="reservado"?'<span class="badge r" style="position:static;display:inline-block;margin-top:10px">Reservado</span>':""}</div>
+    <div class="price">${eu(c.p)}</div>
+    <div class="kv">${kv.map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
+    <ul class="ok"><li>${IC.check}Nos encargamos del cambio de nombre</li><li>${IC.check}Garantía según condiciones de venta</li><li>${IC.check}Transporte a casa: se presupuesta aparte</li></ul>
+    <div class="book"><h3>Reserva tu visita o prueba</h3>
+      <div class="cal" id="cal"></div>
+      <div><span class="lbl2" id="slotlbl"></span><div class="slots" id="slots"></div></div>
+      <input type="text" id="bname" placeholder="Tu nombre" autocomplete="given-name">
+      <div class="msg" id="bmsg"></div>
+      <div class="row2"><a class="btn wa" id="bgo" href="#" target="_blank" rel="noopener">${IC.wa} Enviar por WhatsApp</a></div>
+      <span class="note">Se abre WhatsApp con el mensaje escrito y te confirmamos la hora.</span>
+    </div>
+    <div class="acts">
+      <button class="btn vid" data-video="${c.id}">${IC.play} Enséñamelo en vídeo</button>
+      <div class="grid4"><button class="btn tint a-fav" data-fav="${c.id}" aria-pressed="${st.fav.includes(c.id)}">${IC.heart} Guardar</button><button class="btn tint a-al" data-alert="${c.id}" aria-pressed="${!!ALERTS[c.id]}">${IC.bell} <span>${ALERTS[c.id]?"Te avisaremos":"Avísame"}</span></button>
+      <button class="btn tint a-sh" data-share="${c.id}">${IC.share} Compartir</button><a class="btn tint a-tel" href="tel:+34${CFG.tel}">${IC.tel} Llamar</a></div>
+    </div>
+  </aside></div>
+  ${textos(c)}
+  ${extras(c)}
+  ${sims.length?`<h2 style="margin:64px 0 20px;font-size:clamp(26px,3vw,36px)">Parecidos de precio</h2>
+  <div class="sim">${sims.map(card).join("")}</div>`:""}
+  </div></section>
+  <div class="mbar"><span class="price">${eu(c.p)}</span><a class="btn wa" href="${wa("Hola, me interesa el "+name(c)+(c.y?" de "+c.y:"")+" ("+eu(c.p)+"). ¿Sigue disponible?")}">${IC.wa} WhatsApp</a></div>`;
+  agenda(c);
+  const gal=$("gal");
+  if($("thumbs")){$("thumbs").onclick=e=>{const b=e.target.closest("button");if(!b)return;gal.scrollTo({left:gal.clientWidth*+b.dataset.i,behavior:reduce?"auto":"smooth"})};
+  gal.addEventListener("scroll",()=>{const i=Math.round(gal.scrollLeft/gal.clientWidth);[...$("thumbs").children].forEach((x,k)=>x.classList.toggle("on",k===i))},{passive:true});}
+  if(has360)stopF=viewer($("fv"),frames(c),name(c));
+  initExtras(c);
+}
+
+/* descripción, equipamiento y comentarios de la hoja */
+const textos=c=>{if(!c.desc&&!c.eq.length&&!c.com)return "";
+  return `<div class="desc">${c.desc?`<p>${esc(c.desc)}</p>`:""}<div>
+  ${c.eq.length?`<details class="acc"><summary>Equipamiento</summary><ul>${c.eq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}
+  ${c.com?`<details class="acc"><summary>Comentarios del vendedor</summary><p>${esc(c.com)}</p></details>`:""}</div></div>`};
+
+/* reserva de visita: calendario con los días y horas de config */
+function agenda(c){
+  const today=new Date();today.setHours(0,0,0,0);
+  let cm=new Date(today.getFullYear(),today.getMonth(),1),sel=null,bs=null;
+  const pad=n=>String(n).padStart(2,"0");
+  const slotsOf=d=>CFG.horas[d.getDay()]||[];
+  const open=d=>d>today&&slotsOf(d).length&&!CFG.festivos.includes(pad(d.getMonth()+1)+"-"+pad(d.getDate()));
+  const first=()=>{let d=new Date(today);for(let k=0;k<60;k++){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);if(open(d))return d}return null};
+  sel=first();if(sel)cm=new Date(sel.getFullYear(),sel.getMonth(),1);
+  const cal=()=>{const y=cm.getFullYear(),m=cm.getMonth(),start=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+    const canPrev=cm>new Date(today.getFullYear(),today.getMonth(),1);
+    let h=`<div class="calh"><button class="x" data-m="-1" aria-label="Mes anterior" ${canPrev?"":"disabled"}>‹</button><b>${MESES[m]} ${y}</b><button class="x" data-m="1" aria-label="Mes siguiente">›</button></div><div class="calg">`+["L","M","X","J","V","S","D"].map(d=>`<span class="wd">${d}</span>`).join("")+"<span></span>".repeat(start);
+    for(let i=1;i<=dim;i++){const d=new Date(y,m,i),o=open(d),on=sel&&d.getTime()===sel.getTime();
+      h+=`<button class="cd${o?" ok":""}" ${o?"":"disabled"} aria-pressed="${!!on}" data-day="${i}" aria-label="${i} de ${MESES[m]}${o?"":", cerrado"}">${i}</button>`}
+    $("cal").innerHTML=h+`</div><div class="leg"><span><i class="ok"></i>Abierto</span><span><i></i>Cerrado o pasado</span></div>`;
+    $("slotlbl").textContent=sel?`Horas el ${DAYS[sel.getDay()]} ${sel.getDate()} de ${MESES[sel.getMonth()]}`:"Elige un día";
+    $("slots").innerHTML=sel?slotsOf(sel).map(t=>`<button class="chip" aria-pressed="${t===bs}" data-s="${t}">${t}</button>`).join(""):"";msg()};
+  const msg=()=>{const n=$("bname").value.trim();
+    const t=sel?`Hola${n?", soy "+n:""}. Me gustaría ver y probar el ${name(c)}${c.y?" de "+c.y:""} (${eu(c.p)}) el ${DAYS[sel.getDay()]} ${sel.getDate()} de ${MESES[sel.getMonth()]}${bs?" a las "+bs:""}. ¿Os va bien?`:"Elige un día en el calendario.";
+    $("bmsg").textContent=t;$("bgo").href=wa(t)};
+  $("cal").onclick=e=>{const m=e.target.closest("[data-m]"),d=e.target.closest("[data-day]");
+    if(m&&!m.disabled){cm=new Date(cm.getFullYear(),cm.getMonth()+ +m.dataset.m,1);cal()}
+    if(d){sel=new Date(cm.getFullYear(),cm.getMonth(),+d.dataset.day);bs=null;cal()}};
+  $("slots").onclick=e=>{const b=e.target.closest("button");if(!b)return;bs=b.dataset.s;[...$("slots").children].forEach(x=>x.setAttribute("aria-pressed",x===b));msg()};
+  $("bname").oninput=msg;cal();
+}
+
+/* sin sorpresas: daños (subcarpeta «daños» de Drive), historial, coste, maletero, ruta */
+const ALERTS=(()=>{try{return JSON.parse(localStorage.getItem("mcAlerts")||"{}")}catch(e){return{}}})();
+const FUEL={"Gasolina":[1.55,"l","€/l"],"Diésel":[1.50,"l","€/l"],"Diesel":[1.50,"l","€/l"],"GLP":[0.95,"l","€/l"],"Híbrido":[1.55,"l","€/l"],"Eléctrico":[0.25,"kWh","€/kWh"]};
+const fuelOf=c=>FUEL[c.f]||(/el[eé]ctric/i.test(c.f||"")?FUEL["Eléctrico"]:/di[eé]sel/i.test(c.f||"")?FUEL["Diésel"]:FUEL["Gasolina"]);
+const CARTOP=`<rect x="70" y="18" width="80" height="26" rx="8" fill="#0a0f13"/><rect x="400" y="18" width="80" height="26" rx="8" fill="#0a0f13"/><rect x="70" y="216" width="80" height="26" rx="8" fill="#0a0f13"/><rect x="400" y="216" width="80" height="26" rx="8" fill="#0a0f13"/>
+<path d="M60 70 Q40 130 60 190 L110 222 Q300 236 470 222 Q560 205 568 130 Q560 55 470 38 Q300 24 110 38 Z" fill="#26333e" stroke="#4a5a67" stroke-width="2"/>
+<path d="M175 62 Q300 52 360 62 L392 88 Q402 130 392 172 L360 198 Q300 208 175 198 L150 172 Q140 130 150 88 Z" fill="#1a242d" stroke="#4a5a67" stroke-width="1.5"/>
+<path d="M392 88 Q440 96 452 130 Q440 164 392 172 Q402 130 392 88Z" fill="#33495c"/><path d="M150 88 Q118 96 108 130 Q118 164 150 172 Q140 130 150 88Z" fill="#33495c"/>
+<path d="M418 46 l14 -14 M418 214 l14 14" stroke="#4a5a67" stroke-width="6" stroke-linecap="round"/>
+<path d="M560 95 l6 0 M560 165 l6 0" stroke="#cfe3f5" stroke-width="6" stroke-linecap="round"/><path d="M56 95 l6 0 M56 165 l6 0" stroke="#c0453b" stroke-width="6" stroke-linecap="round"/>`;
+const DGTL={"0":["#1f6fd1","0","Cero emisiones: entra en todas las zonas de bajas emisiones sin limitaciones."],
+ "ECO":["linear-gradient(90deg,#1f6fd1 50%,#2e9b4f 50%)","ECO","Entra sin limitaciones en la ZBE de Barcelona y suele tener ventajas en zonas de aparcamiento regulado."],
+ "C":["#2e9b4f","C","Entra sin problema en la ZBE Rondes de Barcelona y en las de los municipios de alrededor."],
+ "B":["#e2b400","B","Hoy puede entrar en la ZBE de Barcelona, pero es la etiqueta con más riesgo de nuevas limitaciones."],
+ "H":["#5d6e7b","H","Vehículo histórico: puede tener excepción para circular por la ZBE. Lo consultamos contigo."]};
+function costUI(c){const km=+$("ckm").value,pr=+$("cpr").value,age=Math.max(0,NOW_Y-(c.y||NOW_Y));
+  const fuel=km/100*c.cons*pr,seg=Math.round(26+(c.cv||100)*.13-(age>15?6:0)),mant=Math.round(14+age*1.1+km/1000*9),tot=fuel+seg+mant,mx=Math.max(fuel,seg,mant);
+  $("ckml").textContent=th(km)+" km al mes";
+  $("ctot").innerHTML=`${Math.round(tot)} <b>€/mes</b>`;
+  $("cbars").innerHTML=[[c.f==="Eléctrico"?"Electricidad":"Combustible",fuel,""],["Seguro",seg,"b2"],["Mantenimiento",mant,"b3"]].map(b=>`<div class="bar"><span>${b[0]}</span><i class="${b[2]}" style="width:${b[1]/mx*100}%"></i><em>${Math.round(b[1])} €</em></div>`).join("")}
+const TOWNS=[["Martorell",10,16],["Olesa",8,9],["Abrera",8,7],["Terrassa",25,24],["Sabadell",30,33],["Sant Cugat",25,27],["Igualada",25,30],["Manresa",30,33],["L'Hospitalet",30,36],["Barcelona",35,38]];
+const HOME=[41.5372,1.8687];
+const MAPS="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(`${CFG.dir}, ${CFG.cp} Esparreguera`);
+function routeUI(t,min,km){$("reta").innerHTML=`<b>${min}</b><span>min en coche desde ${esc(t)} · ${km} km aprox.</span>`;
+  $("rpath").setAttribute("d",`M60 ${150-Math.min(80,km*2)} Q ${200} ${20} 520 120`);}
+
+function extras(c){
+  const lab=DGTL[c.e];
+  const boxes=[];
+  if(c.hist.length)boxes.push(`<div class="box"><span class="tag">Historial</span><h3>Su vida, año a año</h3>
+      <ol class="tl">${c.hist.map(h=>`<li><span class="y">${esc(h[0])}</span><span class="d"></span><span><b>${esc(h[1])}</b>${h[2]?`<span>${esc(h[2])}</span>`:""}</span></li>`).join("")}</ol></div>`);
+  if(c.cons||lab){const fu=fuelOf(c);boxes.push(`<div class="box cost"><span class="tag">${c.cons?"Coste real al mes":"Etiqueta DGT"}</span><h3>${c.cons?"¿Cuánto me va a costar?":"¿Por dónde puede circular?"}</h3>
+      ${c.cons?`<div class="big" id="ctot"></div>
+      <div><div class="rowk"><span>¿Cuánto conduces?</span><span id="ckml"></span></div><input type="range" id="ckm" min="300" max="3000" step="100" value="1000" aria-label="Kilómetros al mes"></div>
+      <div class="bars" id="cbars"></div>
+      <div class="rowk"><span>Consumo ${esc(String(c.cons).replace(".",","))} ${fu[1]}/100 km · ${esc(c.f||"")}</span><label>Precio <input type="number" id="cpr" step="0.01" min="0.05" max="3" value="${fu[0]}" style="width:70px;background:var(--soft);border:1px solid var(--line);color:inherit;border-radius:4px;padding:2px 6px"> ${fu[2]}</label></div>`:""}
+      ${lab?`<div class="dgt"><span class="lab" style="background:${lab[0]}">${lab[1]}</span><p><b>Etiqueta DGT y zona de bajas emisiones.</b> ${lab[2]}</p></div>`:""}
+      <p class="ex">${c.cons?"Orientativo: el seguro depende de tu edad y tu historial. ":""}Normas de la ZBE: consulta siempre la vigente.</p></div>`)}
+  if(c.l)boxes.push(`<div class="box" id="fitBox" data-id="${c.id}"><span class="tag">¿Cabe lo mío?</span><h3>Su maletero, a escala</h3>
+      <p class="mut" style="font-size:15px">Con lo que marcaste: <span class="fsel"></span>. <a href="#cabe" style="color:var(--acc)">Cambiar</a></p>
+      <div class="frw"></div></div>`);
+  boxes.push(`<div class="box rt"><span class="tag">Cómo llegar</span><h3>${esc(CFG.dir)} · Esparreguera</h3>
+      <div class="rmap"><svg viewBox="0 0 600 180" aria-hidden="true"><path d="M0 140 Q150 100 300 130 T600 90" stroke="#1f2a33" stroke-width="26" fill="none"/><path d="M80 0 Q160 90 120 180" stroke="#1f2a33" stroke-width="16" fill="none"/>
+        <path id="rpath" class="dash" d="M60 100 Q200 20 520 120" stroke="var(--acc)" stroke-width="4" fill="none"/><circle cx="60" cy="100" r="8" fill="#fff" id="rorg"/><g transform="translate(520 120)"><circle r="20" fill="var(--or)" opacity=".25"/><circle r="9" fill="var(--or)"/></g></svg></div>
+      <div class="eta" id="reta"></div>
+      <div class="chips" id="rchips">${TOWNS.map((t,i)=>`<button class="chip" data-t="${i}" aria-pressed="${i===9}">${t[0]}</button>`).join("")}<button class="chip" id="rgeo">${IC.pin} Desde donde estoy</button></div>
+      <a class="btn or" href="${MAPS}" target="_blank" rel="noopener">${IC.pin} Abrir la ruta en el mapa</a>
+      <p class="ex">Tiempos aproximados sin tráfico.</p></div>`);
+  const D=c.dmg;
+  return `<div class="xt">
+  <h2>Sin <b>sorpresas</b></h2>
+  ${D.length?`<div class="box"><span class="tag">Mapa de daños</span><h3>Todo lo que tiene, a la vista</h3>
+    <div class="dmg"><svg class="car" viewBox="0 0 600 260" role="group" aria-label="Coche visto desde arriba con sus detalles marcados">${CARTOP}
+      ${D.map((d,i)=>`<g class="pin" role="button" tabindex="0" aria-pressed="${i===0}" data-d="${i}" aria-label="${esc(d.t)}"><circle class="pulse" cx="${d.x}" cy="${d.y}" r="16"/><circle class="r" cx="${d.x}" cy="${d.y}" r="16"/><text x="${d.x}" y="${d.y+5}" text-anchor="middle">${i+1}</text></g>`).join("")}</svg>
+      <div class="zoom"><div class="ph" id="dph"></div><div class="cap" id="dcap"></div></div></div>
+    <div class="dl">${D.map((d,i)=>`<button class="chip" data-d="${i}" style="min-height:36px;font-size:14px">${i+1}. ${esc(d.t)}</button>`).join("")}</div></div>`:""}
+  <div class="xg">${boxes.join("")}</div></div>`}
+
+function initExtras(c){
+  const D=c.dmg;
+  if(D.length){const showD=k=>{const d=D[k];
+    $("dph").style.backgroundImage=`url("${purl(d.ph,800)}")`;$("dph").style.backgroundPosition="50% 50%";$("dcap").innerHTML=`<b>${+k+1}. ${esc(d.t)}</b>${d.d?`<span>${esc(d.d)}</span>`:""}`;
+    document.querySelectorAll(".dmg .pin").forEach(p=>p.setAttribute("aria-pressed",p.dataset.d==String(k)))};
+  const dh=e=>{const p=e.target.closest("[data-d]");if(p&&(e.type==="click"||e.key==="Enter"||e.key===" ")){e.preventDefault();showD(p.dataset.d)}};
+  document.querySelector(".xt").addEventListener("click",dh);document.querySelector(".xt").addEventListener("keydown",dh);showD(0);}
+  if(c.cons){$("ckm").oninput=()=>costUI(c);$("cpr").oninput=()=>costUI(c);costUI(c);}
+  renderFit();
+  const pick=i=>{const t=TOWNS[i];routeUI(t[0],t[1],t[2]);[...$("rchips").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==i))};
+  const geo=()=>{if(!navigator.geolocation){$("reta").innerHTML="<span>Tu navegador no deja usar la ubicación.</span>";return}
+    $("reta").innerHTML="<span>Buscando dónde estás…</span>";
+    navigator.geolocation.getCurrentPosition(p=>{const R=6371,toR=x=>x*Math.PI/180,a=toR(p.coords.latitude-HOME[0]),b=toR(p.coords.longitude-HOME[1]);
+      const h=Math.sin(a/2)**2+Math.cos(toR(HOME[0]))*Math.cos(toR(p.coords.latitude))*Math.sin(b/2)**2,km=Math.round(2*R*Math.asin(Math.sqrt(h))*1.3);
+      routeUI("donde estás",Math.max(3,Math.round(km/60*60+4)),km);[...$("rchips").children].forEach(x=>x.setAttribute("aria-pressed",x.id==="rgeo"))},
+      ()=>{$("reta").innerHTML="<span>No hemos podido ver tu ubicación. Elige tu pueblo.</span>"},{timeout:8000})};
+  $("rchips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="rgeo"){geo();return}pick(+b.dataset.t)};pick(9);
+}
+
+/* diálogos: vídeo, avisos, compartir */
+document.querySelectorAll("#vgo,#sgo,[data-waic]").forEach(a=>a.insertAdjacentHTML("afterbegin",IC.wa));
+document.querySelectorAll("dialog [data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+const VOPTS=["El motor arrancando en frío","Interior y salpicadero encendido","El maletero","Ruedas y bajos","Cómo suena en marcha","La carrocería de cerca"];
+let vCar=null,vSel=[VOPTS[0],VOPTS[1]],vMode="v";
+const vMsg=()=>{const c=by(vCar),extra=$("vmore").value.trim(),q=`el ${name(c)}${c.y?" de "+c.y:""} (${eu(c.p)})`;
+  const t=vMode==="v"?`Hola, me interesa ${q}. ¿Me podéis mandar un vídeo de: ${vSel.join(", ").toLowerCase()||"el coche"}${extra?". También: "+extra:""}? Gracias.`
+    :`Hola, me interesa ${q}. ¿Podemos hacer una videollamada para verlo${vSel.length?" (sobre todo "+vSel.join(", ").toLowerCase()+")":""}${extra?". También: "+extra:""}? ¿Cuándo os va bien?`;
+  $("vgo").href=wa(t)};
+const vUI=()=>{$("vopts").innerHTML=VOPTS.map(o=>`<button type="button" class="chip" aria-pressed="${vSel.includes(o)}" style="min-height:38px;font-size:14px">${o}</button>`).join("");vMsg()};
+$("vopts").onclick=e=>{const b=e.target.closest("button");if(!b)return;const o=b.textContent;vSel=vSel.includes(o)?vSel.filter(x=>x!==o):[...vSel,o];vUI()};
+$("vmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;vMode=b.dataset.v;[...$("vmode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));vMsg()};
+$("vmore").oninput=vMsg;
+const shareOpen=ids=>{const L=ids.map(by);
+  $("sitems").innerHTML=L.map(c=>`<div class="shi"><img src="${purl(c.ph[0],320)}" alt=""><div><b>${esc(name(c))}${c.y?" · "+c.y:""}</b><span>${kmf(c.km)}${c.f?" · "+esc(c.f):""}</span><div class="pr">${eu(c.p)}</div></div></div>`).join("");
+  $("stext").value=(L.length>1?`Mirad estos coches que he visto en ${CFG.nombre} (Esparreguera):\n\n`:`Mirad este coche que he visto en ${CFG.nombre} (Esparreguera):\n\n`)+L.map(c=>`${name(c)} ${c.y||""} · ${eu(c.p)} · ${kmf(c.km)}\n${fichaUrl(c)}`).join("\n\n")+"\n\n¿Qué os parece?";
+  const upd=()=>{$("sgo").href="https://wa.me/?text="+encodeURIComponent($("stext").value)};upd();$("stext").oninput=upd;
+  $("scopy").textContent="Copiar enlace";$("scopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("stext").value).catch(()=>{});$("scopy").textContent="Copiado"};
+  $("snat").hidden=!navigator.share;$("snat").onclick=()=>navigator.share({title:CFG.nombre,text:$("stext").value}).catch(()=>{});
+  $("sdlg").showModal()};
+$("cmpsh").onclick=()=>st.cmp.length&&shareOpen(st.cmp);
+$("aform").addEventListener("submit",async e=>{e.preventDefault();const id=$("aform").dataset.id,c=by(id),correo=$("aemail").value.trim(),nov=$("anov").checked;
+  const ok=await enviar({tipo:"aviso coche",correo,coche:cocheTxt(c),detalles:`Si baja de precio: ${$("a1").checked?"sí":"no"} · Si se reserva o se vende: ${$("a2").checked?"sí":"no"}`,
+    acepta_avisos:"sí",acepta_novedades:nov?"sí":"no",texto_aceptado:"Acepto que me escribáis sobre este coche."+(nov?" También quiero recibir coches nuevos y novedades.":"")},e.target);
+  if(!ok){$("amsg").innerHTML=`<span class="err">${FALLO}</span>`;return}
+  MAIL.correo=correo;saveMail();
+  ALERTS[id]={p:$("a1").checked,r:$("a2").checked};try{localStorage.setItem("mcAlerts",JSON.stringify(ALERTS))}catch(_){}
+  document.querySelectorAll(`[data-alert="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed","true");b.querySelector("span").textContent="Te avisaremos"});$("adlg").close()});
+document.addEventListener("click",e=>{const v=e.target.closest("[data-video]"),a=e.target.closest("[data-alert]"),s=e.target.closest("[data-share]");
+  if(v){vCar=v.dataset.video;$("vtxt").textContent=`Te grabamos lo que quieras ver del ${name(by(vCar))} y te lo mandamos por WhatsApp. O lo vemos juntos por videollamada.`;$("vmore").value="";vUI();$("vdlg").showModal()}
+  if(a){const c=by(a.dataset.alert);$("aform").dataset.id=c.id;$("amsg").textContent="";$("atxt").textContent=`Te escribimos si el ${name(c)} (ahora ${eu(c.p)}) baja de precio o si alguien lo reserva.`;$("adlg").showModal();setTimeout(()=>$("aemail").focus(),50)}
+  if(s){shareOpen([s.dataset.share])}});
+
+/* avisos de coches nuevos y novedades */
+$("ntipo").innerHTML=["Cualquiera",...TIPOS.slice(1)].map(t=>`<option>${esc(t)}</option>`).join("");
+$("npres").innerHTML=["Me da igual",...[...new Set([Q1,Q2,PMAX].map(v=>Math.round(v/1000)*1000))].filter(v=>v>0).map(eu)].map(t=>`<option>${t}</option>`).join("");
+$("nform").addEventListener("submit",async e=>{e.preventDefault();const correo=$("nemail").value.trim();
+  const ok=await enviar({tipo:"avisos coches nuevos",correo,detalles:`Tipo: ${$("ntipo").value} · Hasta: ${$("npres").value}`,acepta_avisos:"sí",acepta_novedades:"sí",
+    texto_aceptado:`Acepto recibir avisos de coches y novedades de ${CFG.nombre}. Puedo darme de baja cuando quiera.`},e.target);
+  $("nthanks").hidden=false;
+  if(ok){MAIL.correo=correo;saveMail();$("nthanks").textContent="Hecho. En cuanto entre un coche así, te escribimos.";e.target.querySelector("button[type=submit]").textContent="Apuntado"}
+  else $("nthanks").innerHTML=`<span class="err">${FALLO}</span>`});
+$("fnews").addEventListener("submit",async e=>{e.preventDefault();const correo=$("fmail").value.trim();
+  const ok=await enviar({tipo:"novedades",correo,acepta_novedades:"sí",texto_aceptado:"Acepto recibir novedades."},e.target);
+  e.target.querySelector("button").textContent=ok?"Apuntado":"Error, prueba por WhatsApp";if(ok){MAIL.correo=correo;saveMail()}});
+
+/* privacidad */
+$("privtxt").innerHTML=`<a class="back" href="#inicio">${IC.back} Volver</a><h1>Política de <b>privacidad</b></h1>
+<p>Esta página explica qué hacemos con los datos que nos dejas en esta web.</p>
+<h2>Quién los trata</h2><p>${esc(CFG.nombre)}, ${esc(CFG.dir)}, ${esc(CFG.cp)} Esparreguera (Barcelona). Correo: <a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a> · Teléfono ${esc(CFG.telf)}.</p>
+<h2>Qué datos y para qué</h2><ul>
+<li>Tu correo electrónico, cuando nos lo das para guardar favoritos, para que te avisemos de un coche (si baja de precio, si se reserva) o de coches nuevos como el que buscas.</li>
+<li>Si marcas la casilla de novedades, también para mandarte coches nuevos y novedades de ${esc(CFG.nombre)}.</li>
+<li>Guardamos la fecha, lo que pediste y las casillas que marcaste, para poder demostrar que nos diste permiso.</li></ul>
+<h2>Base legal</h2><p>Tu consentimiento, que das marcando la casilla. Puedes retirarlo cuando quieras, sin dar explicaciones.</p>
+<h2>Cuánto tiempo</h2><p>Hasta que nos pidas la baja. Los avisos de un coche concreto dejan de tener sentido cuando se vende.</p>
+<h2>Con quién se comparten</h2><p>Con nadie. Los datos se guardan en una hoja de cálculo de Google (Google actúa como proveedor de almacenamiento).</p>
+<h2>Tus derechos</h2><p>Puedes pedir ver, corregir o borrar tus datos, o darte de baja, escribiendo a <a href="mailto:${esc(CFG.email)}">${esc(CFG.email)}</a> o por WhatsApp al ${esc(CFG.telf)}. Si crees que no los tratamos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+<h2>En tu móvil u ordenador</h2><p>Tus favoritos, los coches que comparas y tu correo se guardan en tu propio navegador para que no tengas que repetirlos. No usamos cookies de publicidad ni de seguimiento.</p>`;
+
+/* rutas */
+function route(){const h=location.hash.slice(1)||"inicio";
+  const isF=h.startsWith("coche-"),isP=h==="privacidad";
+  document.body.classList.toggle("f",isF);
+  $("vInicio").hidden=isF||isP;$("vFicha").hidden=!isF;$("vPriv").hidden=!isP;
+  if(!isF&&stopF){stopF();stopF=null}
+  if(isF){ficha(h.slice(6));scrollTo(0,0)}
+  else if(isP)scrollTo(0,0);
+  else if(h!=="inicio"){const t=$(h);t&&setTimeout(()=>t.scrollIntoView(),30)}else scrollTo(0,0);
+  hd.classList.toggle("solid",isF||isP||scrollY>60);
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+}
+addEventListener("hashchange",route);
+renderStock();renderQ();renderFit();favUI();trayUI();route();
+}

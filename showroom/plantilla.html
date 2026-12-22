@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{NOMBRE}} · Coches de ocasión en Esparreguera</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Coches de ocasión revisados en Esparreguera (Barcelona). Gíralos en 360°, compáralos y reserva tu visita.">
+<meta name="theme-color" content="#0a0f13">
+<link rel="icon" href="img/favicon-48.png" type="image/png">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>{{CSS}}</style>
+</head>
+<body>
+<body>
+
+<header id="hd">
+  <a class="logo" href="#inicio" aria-label="{{NOMBRE}}, inicio"><img class="ll" src="img/logo.png" alt="{{NOMBRE}}" width="141" height="52"><img class="ld" src="img/logo-oscuro.png" alt="" width="141" height="52"></a>
+  <nav class="top">
+    <a href="#stock" class="hide">Coches</a>
+    <a href="#test" class="hide">Ayúdame a elegir</a>
+    <a href="#visita">Visítanos</a>
+    <a href="#stock" class="favn" id="favnav" aria-label="Favoritos"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg><span id="favc" hidden>0</span></a>
+  </nav>
+</header>
+
+<main id="vInicio">
+  <section class="hero" id="inicio">
+    <div id="slides"></div><div class="lb t"></div><div class="lb b"></div>
+    <div class="in">
+      <div class="capt" id="capt"></div>
+      <div class="dots" id="dots"></div>
+      <h1>Coches revisados, <b>vistos por todos lados</b></h1>
+      <p class="lead">Gíralos en 360°, compáralos y reserva tu visita en Esparreguera en un minuto. Nos encargamos del cambio de nombre.</p>
+      <form class="finder" id="finder">
+        <div>
+          <label for="pmax">Presupuesto máximo <output id="pout"></output></label>
+          <input type="range" id="pmax" min="0" max="100000" step="500" value="100000">
+        </div>
+        <div>
+          <label>Tipo de coche</label>
+          <div class="chips" id="tipos"></div>
+        </div>
+        <button class="btn or" type="submit" id="fgo">Ver coches</button>
+      </form>
+    </div>
+  </section>
+  <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+  <section class="band show" id="giro" hidden>
+    <div class="wrap grid">
+      <div>
+        <h2>Gira el coche <b>con el dedo</b></h2>
+        <p style="opacity:.85">Arrastra a los lados para darle la vuelta, o déjalo girar solo.</p>
+        <div class="sc-car" style="margin:22px 0 18px"><b id="scName"></b><span id="scPrice"></span></div>
+        <div class="row2" id="g360cars" style="flex:none"></div>
+      </div>
+      <div id="homeViewer"></div>
+    </div>
+  </section>
+
+  <section class="band quiz" id="test">
+    <div class="wrap">
+      <div class="qtop">
+        <h2>¿No sabes cuál? <b>Tres preguntas y te lo decimos</b></h2>
+        <div class="prog" aria-hidden="true"><i id="pg0"><b></b></i><i id="pg1"><b></b></i><i id="pg2"><b></b></i><span id="pgt">1 de 3</span></div>
+      </div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band fit" id="cabe" hidden>
+    <div class="wrap">
+      <h2>¿Cabe lo mío? <b>Dinos qué llevas</b></h2>
+      <p class="mut" style="max-width:60ch;margin-top:10px">Marca lo que sueles cargar y te decimos en qué coches entra, con el maletero dibujado a escala.</p>
+      <div class="chips" id="fitc"></div>
+      <div class="fl2" id="fitl"></div>
+      <div class="fleg"><span><i></i>Maletero normal</span><span><i class="d"></i>Con los asientos de atrás abatidos</span><span>Litros de maletero de cada coche</span></div>
+    </div>
+  </section>
+
+  <section class="band" id="stock">
+    <div class="wrap">
+      <div class="shead">
+        <div class="count" id="count"></div>
+        <div class="bar2">
+          <button class="chip" id="onlyfav" aria-pressed="false">Solo favoritos</button>
+          <label class="mut" for="sort" style="font-size:14px">Ordenar</label>
+          <select id="sort">
+            <option value="new">Últimos llegados</option>
+            <option value="pa">Precio más bajo</option>
+            <option value="pd">Precio más alto</option>
+            <option value="km">Menos kilómetros</option>
+            <option value="y">Más nuevos</option>
+          </select>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="band how">
+    <div class="wrap">
+      <h2>Comprar aquí <b>son tres pasos</b></h2>
+      <div class="st">
+        <div class="s"><div class="n">1</div><h3>Elige y escríbenos</h3><p>Por WhatsApp o llamando. Te contestamos con todo lo que quieras saber del coche.</p></div>
+        <div class="s"><div class="n">2</div><h3>Ven a verlo y pruébalo</h3><p>Reserva día y hora desde la ficha y te lo tenemos preparado en Esparreguera.</p></div>
+        <div class="s"><div class="n">3</div><h3>Te lo llevas</h3><p>Nos encargamos del cambio de nombre. Si lo quieres en casa, el transporte se presupuesta aparte.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band news" id="avisos">
+    <div class="wrap ng">
+      <div>
+        <h2>Avísame cuando entre <b>un coche así</b></h2>
+        <p class="mut">Dinos qué buscas y te escribimos en cuanto llegue uno, antes de que salga en ningún portal.</p>
+      </div>
+      <form id="nform" class="nf"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="nrow">
+          <div><label class="fl" for="ntipo">Tipo</label><select id="ntipo"></select></div>
+          <div><label class="fl" for="npres">Hasta</label><select id="npres"></select></div>
+        </div>
+        <label class="fl" for="nemail">Correo electrónico</label>
+        <input type="email" id="nemail" required placeholder="tu@correo.com" autocomplete="email">
+        <label class="ck"><input type="checkbox" id="nok" required> <span>Acepto recibir avisos de coches y novedades de {{NOMBRE}}. Puedo darme de baja cuando quiera. <a href="#privacidad">Política de privacidad</a></span></label>
+        <button class="btn or" type="submit">Avisarme</button>
+        <p class="ok2" id="nthanks" hidden aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="band visit" id="visita">
+    <div class="wrap g">
+      <div>
+        <h2>Ven a vernos <b>a Esparreguera</b></h2>
+        <p style="opacity:.85;max-width:46ch">Garantía según condiciones de venta. Pregúntanos por cualquier coche antes de venir y te lo dejamos listo para probar.</p>
+      </div>
+      <div class="c">
+        <div class="r"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>{{DIRECCION}} · {{CP}} Esparreguera</div>{{HORARIO}}
+        <div class="r"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{{TELF}} · también WhatsApp</div>
+        <div class="row2"><a class="btn wa" href="https://wa.me/{{WA}}" data-waic>Escribir por WhatsApp</a><a class="btn ghost" href="tel:+34{{TEL}}">Llamar</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="vFicha" hidden></main>
+
+<main id="vPriv" hidden><section class="band priv"><div class="wrap" id="privtxt"></div></section></main>
+
+<div class="tray" id="tray" role="region" aria-label="Comparador">
+  <span id="trayt"></span><div class="th" id="trayi"></div>
+  <button class="btn ghost" id="cmpsh" style="min-height:44px">Compartir</button><button class="btn or" id="cmpgo" style="min-height:44px">Comparar</button>
+</div>
+<dialog id="fdlg" class="mini">
+  <form id="fform"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="dh"><h3>Guarda tus <b>favoritos</b></h3><button type="button" class="x" id="fx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mb">
+      <p class="mut">Tus favoritos se quedan guardados en este móvil u ordenador. Si nos dejas tu correo, te avisamos si alguno baja de precio o se reserva. Sin contraseña.</p>
+      <label class="fl" for="femail">Correo electrónico</label>
+      <input type="email" id="femail" required placeholder="tu@correo.com" autocomplete="email">
+      <label class="ck"><input type="checkbox" id="fok1" required> <span>Acepto que me escribáis sobre mis coches favoritos. <a href="#privacidad">Política de privacidad</a></span></label>
+      <label class="ck"><input type="checkbox" id="fok"> <span>También quiero recibir coches nuevos y novedades de {{NOMBRE}}. Puedo darme de baja cuando quiera.</span></label>
+      <div class="row2"><button class="btn or" type="submit">Guardar favorito</button><button class="btn ghost" type="button" id="fskip">Ahora no</button></div>
+      <p class="note" id="fmsg" aria-live="polite"></p>
+    </div>
+  </form>
+</dialog>
+<dialog id="vdlg" class="mini"><form id="vform">
+  <div class="dh"><h3>Enséñamelo <b>en vídeo</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mb">
+    <p class="mut" id="vtxt"></p>
+    <span class="fl">¿Qué quieres ver?</span>
+    <div class="vopts" id="vopts"></div>
+    <textarea id="vmore" placeholder="Algo concreto (opcional): un rasguño, el techo, cómo se abate el asiento…"></textarea>
+    <span class="fl">¿Cómo?</span>
+    <div class="seg" id="vmode"><button type="button" class="chip" aria-pressed="true" data-v="v">Vídeo grabado</button><button type="button" class="chip" aria-pressed="false" data-v="l">Videollamada</button></div>
+    <a class="btn wa" id="vgo" href="#" target="_blank" rel="noopener"> Pedir por WhatsApp</a>
+    <p class="note">Te lo grabamos y te lo mandamos por WhatsApp, normalmente el mismo día.</p>
+  </div></form></dialog>
+<dialog id="adlg" class="mini"><form id="aform"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="dh"><h3>Avísame de <b>este coche</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mb">
+    <p class="mut" id="atxt"></p>
+    <label class="ck"><input type="checkbox" id="a1" checked> <span>Si baja de precio</span></label>
+    <label class="ck"><input type="checkbox" id="a2" checked> <span>Si alguien lo reserva o se vende</span></label>
+    <label class="fl" for="aemail">Correo electrónico</label>
+    <input type="email" id="aemail" required placeholder="tu@correo.com" autocomplete="email">
+    <label class="ck"><input type="checkbox" id="aok" required> <span>Acepto que me escribáis sobre este coche. <a href="#privacidad">Política de privacidad</a></span></label>
+    <label class="ck"><input type="checkbox" id="anov"> <span>También quiero recibir coches nuevos y novedades.</span></label>
+    <button class="btn or" type="submit">Avisarme</button>
+    <p class="note" id="amsg" aria-live="polite"></p>
+  </div></form></dialog>
+<dialog id="sdlg" class="mini">
+  <div class="dh"><h3>Enséñaselo <b>a tu familia</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mb">
+    <div class="shc" id="sitems"></div>
+    <span class="fl">Mensaje</span>
+    <textarea id="stext" rows="5"></textarea>
+    <a class="btn wa" id="sgo" href="#" target="_blank" rel="noopener"> Enviar por WhatsApp</a>
+    <div class="row2"><button class="btn ghost" type="button" id="scopy" style="flex:1">Copiar enlace</button><button class="btn ghost" type="button" id="snat" style="flex:1" hidden>Más opciones</button></div>
+    <p class="note">Lo reciben con la foto y el precio, y al tocar entran directo a la ficha.</p>
+  </div></dialog>
+<dialog id="dlg">
+  <div class="dh"><h3>Comparar coches</h3><button class="x" id="dlgx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="scroll" id="cmpt"></div>
+</dialog>
+
+<footer><div class="wrap" style="align-items:center"><span class="logo"><img src="img/logo-oscuro.png" alt="{{NOMBRE}}" width="120" height="44"></span><span>{{NOMBRE}} · {{DIRECCION}} · Esparreguera (Barcelona) · {{TELF}}</span><form class="fnews" id="fnews"><label for="fmail">Novedades y coches nuevos</label><div><input type="email" id="fmail" required placeholder="tu@correo.com" autocomplete="email"><button class="btn or" type="submit">Apuntarme</button></div><label class="ck"><input type="checkbox" id="fmok" required> <span>Acepto recibir novedades. <a href="#privacidad">Privacidad</a></span></label></form><span><a href="#privacidad">Privacidad</a> · Versión de prueba</span></div></footer>
+
+<script>window.MC={{DATOS}};</script>
+<script src="app.js?v={{VERSION}}"></script>
+</body>
+</html>

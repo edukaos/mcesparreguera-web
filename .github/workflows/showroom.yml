@@ -1,0 +1,64 @@
+name: Web Showroom (prueba)
+
+# Versión de prueba de la web nueva en mcesparreguera.com/nueva-web/ (sin enlazar y con noindex).
+# Usa la misma hoja y las mismas fotos de Drive. No toca nada de mcesparreguera.com ni de martocoches.com:
+# solo escribe dentro de su subcarpeta.
+on:
+  push:
+    branches: [main, claude/project-thread-0bkimf]
+    paths: ["showroom/**", "build.mjs", "config.mjs", ".github/workflows/showroom.yml"]
+  workflow_run:
+    workflows: ["Publicar web"] # cada vez que se publican las otras webs (cada hora y con el botón de la hoja)
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: showroom
+  cancel-in-progress: true
+
+jobs:
+  showroom:
+    if: vars.SFTP_CARPETA != ''
+    runs-on: ubuntu-latest
+    env:
+      SUBCARPETA: nueva-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: img-${{ hashFiles('fotos/**') }}-${{ github.run_id }}-showroom
+          restore-keys: img-
+      - run: node build.mjs
+        env:
+          SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL || vars.SHEET_CSV_URL }}
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          VARIANTE: showroom
+          MARCA: mc
+          SITE_URL: https://${{ vars.DOMINIO || 'mcesparreguera.com' }}/${{ env.SUBCARPETA }}
+      - run: sudo apt-get install -y -qq lftp >/dev/null
+      - name: Subir por SFTP a la subcarpeta de prueba
+        env:
+          SERVIDOR: ${{ secrets.SFTP_SERVIDOR }}
+          USUARIO: ${{ secrets.SFTP_USUARIO }}
+          CONTRASENA: ${{ secrets.SFTP_CONTRASENA }}
+          CARPETA: ${{ vars.SFTP_CARPETA }}
+        run: |
+          norm() { echo "$1" | sed 's#^/*##; s#/*$##'; }
+          [ -n "$(norm "$CARPETA")" ] || { echo "SFTP_CARPETA es la raíz (martocoches.com): no se sube."; exit 1; }
+          [ -n "$SUBCARPETA" ] || exit 1
+          DESTINO="/$(norm "$CARPETA")/$SUBCARPETA"
+          echo "Destino: $DESTINO"
+          export LFTP_PASSWORD="$CONTRASENA"
+          conectar="set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; open --env-password -u $USUARIO sftp://$SERVIDOR"
+          # Fotos: solo las que cambian. --delete borra solo dentro de la subcarpeta de prueba.
+          lftp -c "$conectar; mkdir -p -f $DESTINO; mirror -R --delete --ignore-time --parallel=4 dist/fotos $DESTINO/fotos"
+          lftp -c "$conectar; mirror -R --delete --parallel=4 --exclude '^fotos/' dist $DESTINO"
