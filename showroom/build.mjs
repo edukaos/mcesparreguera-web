@@ -149,6 +149,9 @@ export async function buildShowroom({ cars, cfg, DIST, driveFolder, localizePhot
     .replace("{{CSS}}", () => css).replace("{{DATOS}}", () => json).replace("{{VERSION}}", version)
     .replaceAll("{{NOMBRE}}", esc(cfg.nombre)).replaceAll("{{DIRECCION}}", esc(cfg.direccion)).replaceAll("{{CP}}", esc(cfg.cp))
     .replaceAll("{{TELF}}", telf).replaceAll("{{TEL}}", cfg.telefono).replaceAll("{{WA}}", cfg.whatsapp)
+    .replaceAll("{{ANIO}}", String(new Date().getFullYear()))
+    .replaceAll("{{MAPS}}", esc("https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${cfg.direccion}, ${cfg.cp} Esparreguera`)))
+    .replaceAll("{{HORARIO_PIE}}", cfg.horario ? `<p class="mut">${esc(cfg.horario)}</p>` : "")
     .replaceAll("{{HORARIO}}", cfg.horario ? `<div class="r"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(cfg.horario)}</div>` : "");
   await writeFile(`${DIST}/index.html`, html);
   await cp("showroom/app.js", `${DIST}/app.js`);

@@ -17,7 +17,7 @@ const newest=C.length?C.reduce((a,b)=>b.ord>a.ord?b:a):null;
 const purl=(im,w=800)=>!im?"img/sin-foto.svg":im.s||`${im.b}-${im.w.find(x=>x>=w)||im.w[im.w.length-1]}.webp`;
 const pic=(im,w=800,sizes="100vw")=>!im?`src="img/sin-foto.svg"`:im.s?`src="${esc(im.s)}"`:`src="${purl(im,w)}" srcset="${im.w.map(x=>`${im.b}-${x}.webp ${x}w`).join(", ")}" sizes="${sizes}"`;
 
-const IC={tel:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',bell:'<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',share:'<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>',
+const IC={cal:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',tel:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',bell:'<svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',share:'<svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>',
 check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
 wa:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z"/></svg>',
 play:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
@@ -45,7 +45,7 @@ async function enviar(d,form){
   try{await fetch(CFG.form,{method:"POST",mode:"no-cors",body:new URLSearchParams({...d,pagina:location.href.slice(0,200)})});return true}catch(e){return false}
 }
 const FALLO=`No hemos podido guardarlo ahora mismo. Escríbenos por WhatsApp al ${CFG.telf} y te apuntamos.`;
-document.querySelectorAll("[id$=email],#fmail").forEach(i=>{if(MAIL.correo)i.value=MAIL.correo});
+document.querySelectorAll("[id$=email]").forEach(i=>{if(MAIL.correo)i.value=MAIL.correo});
 
 /* cabecera */
 const hd=$("hd");
@@ -288,19 +288,23 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
     <div class="price">${eu(c.p)}</div>
     <div class="kv">${kv.map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
     <ul class="ok"><li>${IC.check}Nos encargamos del cambio de nombre</li><li>${IC.check}Garantía según condiciones de venta</li><li>${IC.check}Transporte a casa: se presupuesta aparte</li></ul>
-    <div class="book"><h3>Reserva tu visita o prueba</h3>
+    <div class="acts">
+      <button class="vidc" data-video="${c.id}"><span class="vbg" style="background-image:url(&quot;${purl(c.ph[c.ph.length>2?2:c.ph.length>1?1:0],640)}&quot;)"></span><span class="vplay">${IC.play}</span><span class="vt"><b>Enséñamelo en vídeo</b><small>Te lo grabamos o lo vemos juntos por videollamada</small></span><span class="vgo">›</span></button>
+      <div class="tiles">
+        <button class="tile a-fav" data-fav="${c.id}" aria-pressed="${st.fav.includes(c.id)}"><span class="tic">${IC.heart}</span><span class="tlab">Guardar</span></button>
+        <button class="tile a-al" data-alert="${c.id}" aria-pressed="${!!ALERTS[c.id]}"><span class="tic">${IC.bell}</span><span class="tlab">${ALERTS[c.id]?"Avisaré":"Avísame"}</span></button>
+        <button class="tile a-sh" data-share="${c.id}"><span class="tic">${IC.share}</span><span class="tlab">Compartir</span></button>
+        <a class="tile a-tel" href="tel:+34${CFG.tel}"><span class="tic">${IC.tel}</span><span class="tlab">Llamar</span></a>
+      </div>
+    </div>
+    <details class="bookd" id="bookd"><summary><span class="bic">${IC.cal}</span><span class="bst"><b>Reserva tu visita o prueba</b><small id="bsum">Elige día y hora</small></span><span class="chev" aria-hidden="true"></span></summary><div class="book">
       <div class="cal" id="cal"></div>
       <div><span class="lbl2" id="slotlbl"></span><div class="slots" id="slots"></div></div>
       <input type="text" id="bname" placeholder="Tu nombre" autocomplete="given-name">
       <div class="msg" id="bmsg"></div>
       <div class="row2"><a class="btn wa" id="bgo" href="#" target="_blank" rel="noopener">${IC.wa} Enviar por WhatsApp</a></div>
       <span class="note">Se abre WhatsApp con el mensaje escrito y te confirmamos la hora.</span>
-    </div>
-    <div class="acts">
-      <button class="btn vid" data-video="${c.id}">${IC.play} Enséñamelo en vídeo</button>
-      <div class="grid4"><button class="btn tint a-fav" data-fav="${c.id}" aria-pressed="${st.fav.includes(c.id)}">${IC.heart} Guardar</button><button class="btn tint a-al" data-alert="${c.id}" aria-pressed="${!!ALERTS[c.id]}">${IC.bell} <span>${ALERTS[c.id]?"Te avisaremos":"Avísame"}</span></button>
-      <button class="btn tint a-sh" data-share="${c.id}">${IC.share} Compartir</button><a class="btn tint a-tel" href="tel:+34${CFG.tel}">${IC.tel} Llamar</a></div>
-    </div>
+    </div></details>
   </aside></div>
   ${textos(c)}
   ${extras(c)}
@@ -341,7 +345,7 @@ function agenda(c){
     $("slots").innerHTML=sel?slotsOf(sel).map(t=>`<button class="chip" aria-pressed="${t===bs}" data-s="${t}">${t}</button>`).join(""):"";msg()};
   const msg=()=>{const n=$("bname").value.trim();
     const t=sel?`Hola${n?", soy "+n:""}. Me gustaría ver y probar el ${name(c)}${c.y?" de "+c.y:""} (${eu(c.p)}) el ${DAYS[sel.getDay()]} ${sel.getDate()} de ${MESES[sel.getMonth()]}${bs?" a las "+bs:""}. ¿Os va bien?`:"Elige un día en el calendario.";
-    $("bmsg").textContent=t;$("bgo").href=wa(t)};
+    $("bmsg").textContent=t;if($("bsum"))$("bsum").textContent=sel?`Primer día libre: ${DAYS[sel.getDay()]} ${sel.getDate()} de ${MESES[sel.getMonth()]}${bs?" a las "+bs:""}`:"Elige día y hora";$("bgo").href=wa(t)};
   $("cal").onclick=e=>{const m=e.target.closest("[data-m]"),d=e.target.closest("[data-day]");
     if(m&&!m.disabled){cm=new Date(cm.getFullYear(),cm.getMonth()+ +m.dataset.m,1);cal()}
     if(d){sel=new Date(cm.getFullYear(),cm.getMonth(),+d.dataset.day);bs=null;cal()}};
@@ -369,11 +373,15 @@ function costUI(c){const km=+$("ckm").value,pr=+$("cpr").value,age=Math.max(0,NO
   $("ckml").textContent=th(km)+" km al mes";
   $("ctot").innerHTML=`${Math.round(tot)} <b>€/mes</b>`;
   $("cbars").innerHTML=[[c.f==="Eléctrico"?"Electricidad":"Combustible",fuel,""],["Seguro",seg,"b2"],["Mantenimiento",mant,"b3"]].map(b=>`<div class="bar"><span>${b[0]}</span><i class="${b[2]}" style="width:${b[1]/mx*100}%"></i><em>${Math.round(b[1])} €</em></div>`).join("")}
-const TOWNS=[["Martorell",10,16],["Olesa",8,9],["Abrera",8,7],["Terrassa",25,24],["Sabadell",30,33],["Sant Cugat",25,27],["Igualada",25,30],["Manresa",30,33],["L'Hospitalet",30,36],["Barcelona",35,38]];
+const TOWNS=[["Martorell",10,16,41.474,1.930],["Olesa",8,9,41.545,1.894],["Abrera",8,7,41.517,1.902],["Terrassa",25,24,41.563,2.009],["Sabadell",30,33,41.548,2.107],["Sant Cugat",25,27,41.473,2.084],["Igualada",25,30,41.579,1.617],["Manresa",30,33,41.725,1.826],["L'Hospitalet",30,36,41.359,2.100],["Barcelona",35,38,41.387,2.170]];
+const MXY=(la,lo)=>[Math.max(16,Math.min(584,30+(lo-1.58)/.62*540)),Math.max(16,Math.min(204,205-(la-41.33)/.42*190))];
 const HOME=[41.5372,1.8687];
 const MAPS="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(`${CFG.dir}, ${CFG.cp} Esparreguera`);
-function routeUI(t,min,km){$("reta").innerHTML=`<b>${min}</b><span>min en coche desde ${esc(t)} · ${km} km aprox.</span>`;
-  $("rpath").setAttribute("d",`M60 ${150-Math.min(80,km*2)} Q ${200} ${20} 520 120`);}
+function routeUI(t,min,km,la,lo){$("reta").innerHTML=`<b>${min}</b><span>min en coche desde ${esc(t)} · ${km} km aprox.</span>`;
+  const [x,y]=MXY(la,lo),[dx,dy]=MXY(HOME[0],HOME[1]),mx=(x+dx)/2+(dy-y)*.25,my=(y+dy)/2-(dx-x)*.25-10;
+  const P=$("rpath");P.setAttribute("d",`M${x} ${y} Q${mx} ${my} ${dx} ${dy}`);const L=P.getTotalLength();P.style.transition="none";P.style.strokeDasharray=L;P.style.strokeDashoffset=L;P.getBoundingClientRect();P.style.transition="stroke-dashoffset 1s cubic-bezier(.3,.7,.2,1)";P.style.strokeDashoffset=0;
+  const o=$("rorg");o.style.transform=`translate(${x}px,${y}px)`;$("rlab").textContent=t;$("rlab").setAttribute("text-anchor",x>480?"end":x<120?"start":"middle");
+  document.querySelectorAll("#rmapsv .tw").forEach(g=>g.classList.toggle("on",g.dataset.n===t))}
 
 function extras(c){
   const lab=DGTL[c.e];
@@ -384,15 +392,21 @@ function extras(c){
       ${c.cons?`<div class="big" id="ctot"></div>
       <div><div class="rowk"><span>¿Cuánto conduces?</span><span id="ckml"></span></div><input type="range" id="ckm" min="300" max="3000" step="100" value="1000" aria-label="Kilómetros al mes"></div>
       <div class="bars" id="cbars"></div>
-      <div class="rowk"><span>Consumo ${esc(String(c.cons).replace(".",","))} ${fu[1]}/100 km · ${esc(c.f||"")}</span><label>Precio <input type="number" id="cpr" step="0.01" min="0.05" max="3" value="${fu[0]}" style="width:70px;background:var(--soft);border:1px solid var(--line);color:inherit;border-radius:4px;padding:2px 6px"> ${fu[2]}</label></div>`:""}
+      <div class="rowk"><span>Consumo ${esc(String(c.cons).replace(".",","))} ${fu[1]}/100 km · ${esc(c.f||"")}</span><label>Precio <input type="number" id="cpr" step="0.01" min="0.05" max="3" value="${fu[0]}" style="width:70px;background:var(--soft);border:1px solid var(--line);color:inherit;border-radius:var(--r);padding:2px 6px"> ${fu[2]}</label></div>`:""}
       ${lab?`<div class="dgt"><span class="lab" style="background:${lab[0]}">${lab[1]}</span><p><b>Etiqueta DGT y zona de bajas emisiones.</b> ${lab[2]}</p></div>`:""}
       <p class="ex">${c.cons?"Orientativo: el seguro depende de tu edad y tu historial. ":""}Normas de la ZBE: consulta siempre la vigente.</p></div>`)}
   if(c.l)boxes.push(`<div class="box" id="fitBox" data-id="${c.id}"><span class="tag">¿Cabe lo mío?</span><h3>Su maletero, a escala</h3>
       <p class="mut" style="font-size:15px">Con lo que marcaste: <span class="fsel"></span>. <a href="#cabe" style="color:var(--acc)">Cambiar</a></p>
       <div class="frw"></div></div>`);
   boxes.push(`<div class="box rt"><span class="tag">Cómo llegar</span><h3>${esc(CFG.dir)} · Esparreguera</h3>
-      <div class="rmap"><svg viewBox="0 0 600 180" aria-hidden="true"><path d="M0 140 Q150 100 300 130 T600 90" stroke="#1f2a33" stroke-width="26" fill="none"/><path d="M80 0 Q160 90 120 180" stroke="#1f2a33" stroke-width="16" fill="none"/>
-        <path id="rpath" class="dash" d="M60 100 Q200 20 520 120" stroke="var(--acc)" stroke-width="4" fill="none"/><circle cx="60" cy="100" r="8" fill="#fff" id="rorg"/><g transform="translate(520 120)"><circle r="20" fill="var(--or)" opacity=".25"/><circle r="9" fill="var(--or)"/></g></svg></div>
+      <div class="rmap"><svg id="rmapsv" viewBox="0 0 600 220" aria-hidden="true">
+        <path d="M0 214 Q180 200 330 216 T600 190" stroke="#16212a" stroke-width="40" fill="none"/>
+        <path d="M60 150 Q220 150 330 168 T590 200" stroke="#1d2a35" stroke-width="5" fill="none"/><path d="M262 120 Q330 140 420 108" stroke="#1d2a35" stroke-width="4" fill="none"/>
+        ${TOWNS.map(t=>{const [x,y]=MXY(t[3],t[4]);return `<g class="tw${t[1]<=10?" near":""}" data-n="${t[0]}"><circle cx="${x}" cy="${y}" r="3.5"/><text x="${x}" y="${y-9}" text-anchor="middle">${t[0]}</text></g>`}).join("")}
+        <path id="rpath" d="M0 0" stroke="var(--ice)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g id="rorg" style="transition:transform .8s cubic-bezier(.3,.7,.2,1)"><circle r="14" fill="#fff" opacity=".18"/><circle r="7" fill="#fff"/><text id="rlab" y="-16" text-anchor="middle" class="rl"></text></g>
+        ${(()=>{const [x,y]=MXY(HOME[0],HOME[1]);return `<g transform="translate(${x} ${y})"><circle r="22" fill="var(--or)" opacity=".22"><animate attributeName="r" values="14;26;14" dur="2.4s" repeatCount="indefinite"/></circle><circle r="9" fill="var(--or)" stroke="#fff" stroke-width="2"/><text y="30" text-anchor="middle" class="rl">${esc(CFG.nombre)}</text></g>`})()}
+      </svg></div>
       <div class="eta" id="reta"></div>
       <div class="chips" id="rchips">${TOWNS.map((t,i)=>`<button class="chip" data-t="${i}" aria-pressed="${i===9}">${t[0]}</button>`).join("")}<button class="chip" id="rgeo">${IC.pin} Desde donde estoy</button></div>
       <a class="btn or" href="${MAPS}" target="_blank" rel="noopener">${IC.pin} Abrir la ruta en el mapa</a>
@@ -416,12 +430,12 @@ function initExtras(c){
   document.querySelector(".xt").addEventListener("click",dh);document.querySelector(".xt").addEventListener("keydown",dh);showD(0);}
   if(c.cons){$("ckm").oninput=()=>costUI(c);$("cpr").oninput=()=>costUI(c);costUI(c);}
   renderFit();
-  const pick=i=>{const t=TOWNS[i];routeUI(t[0],t[1],t[2]);[...$("rchips").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==i))};
+  const pick=i=>{const t=TOWNS[i];routeUI(t[0],t[1],t[2],t[3],t[4]);[...$("rchips").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==i))};
   const geo=()=>{if(!navigator.geolocation){$("reta").innerHTML="<span>Tu navegador no deja usar la ubicación.</span>";return}
     $("reta").innerHTML="<span>Buscando dónde estás…</span>";
     navigator.geolocation.getCurrentPosition(p=>{const R=6371,toR=x=>x*Math.PI/180,a=toR(p.coords.latitude-HOME[0]),b=toR(p.coords.longitude-HOME[1]);
       const h=Math.sin(a/2)**2+Math.cos(toR(HOME[0]))*Math.cos(toR(p.coords.latitude))*Math.sin(b/2)**2,km=Math.round(2*R*Math.asin(Math.sqrt(h))*1.3);
-      routeUI("donde estás",Math.max(3,Math.round(km/60*60+4)),km);[...$("rchips").children].forEach(x=>x.setAttribute("aria-pressed",x.id==="rgeo"))},
+      routeUI("donde estás",Math.max(3,Math.round(km/60*60+4)),km,p.coords.latitude,p.coords.longitude);[...$("rchips").children].forEach(x=>x.setAttribute("aria-pressed",x.id==="rgeo"))},
       ()=>{$("reta").innerHTML="<span>No hemos podido ver tu ubicación. Elige tu pueblo.</span>"},{timeout:8000})};
   $("rchips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="rgeo"){geo();return}pick(+b.dataset.t)};pick(9);
 }
@@ -453,24 +467,24 @@ $("aform").addEventListener("submit",async e=>{e.preventDefault();const id=$("af
   if(!ok){$("amsg").innerHTML=`<span class="err">${FALLO}</span>`;return}
   MAIL.correo=correo;saveMail();
   ALERTS[id]={p:$("a1").checked,r:$("a2").checked};try{localStorage.setItem("mcAlerts",JSON.stringify(ALERTS))}catch(_){}
-  document.querySelectorAll(`[data-alert="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed","true");b.querySelector("span").textContent="Te avisaremos"});$("adlg").close()});
+  document.querySelectorAll(`[data-alert="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed","true");b.querySelector(".tlab").textContent="Avisaré"});$("adlg").close()});
 document.addEventListener("click",e=>{const v=e.target.closest("[data-video]"),a=e.target.closest("[data-alert]"),s=e.target.closest("[data-share]");
   if(v){vCar=v.dataset.video;$("vtxt").textContent=`Te grabamos lo que quieras ver del ${name(by(vCar))} y te lo mandamos por WhatsApp. O lo vemos juntos por videollamada.`;$("vmore").value="";vUI();$("vdlg").showModal()}
   if(a){const c=by(a.dataset.alert);$("aform").dataset.id=c.id;$("amsg").textContent="";$("atxt").textContent=`Te escribimos si el ${name(c)} (ahora ${eu(c.p)}) baja de precio o si alguien lo reserva.`;$("adlg").showModal();setTimeout(()=>$("aemail").focus(),50)}
   if(s){shareOpen([s.dataset.share])}});
 
 /* avisos de coches nuevos y novedades */
-$("ntipo").innerHTML=["Cualquiera",...TIPOS.slice(1)].map(t=>`<option>${esc(t)}</option>`).join("");
+$("ctypes").innerHTML=["Cualquiera",...TIPOS.slice(1)].map((t,i)=>`<button type="button" class="chip" aria-pressed="${!i}">${esc(t)}</button>`).join("");
+$("ctypes").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$("ctypes").children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("npres").innerHTML=["Me da igual",...[...new Set([Q1,Q2,PMAX].map(v=>Math.round(v/1000)*1000))].filter(v=>v>0).map(eu)].map(t=>`<option>${t}</option>`).join("");
 $("nform").addEventListener("submit",async e=>{e.preventDefault();const correo=$("nemail").value.trim();
-  const ok=await enviar({tipo:"avisos coches nuevos",correo,detalles:`Tipo: ${$("ntipo").value} · Hasta: ${$("npres").value}`,acepta_avisos:"sí",acepta_novedades:"sí",
+  const ok=await enviar({tipo:"avisos coches nuevos",correo,detalles:`Tipo: ${$("ctypes").querySelector("[aria-pressed=true]")?.textContent||"Cualquiera"} · Hasta: ${$("npres").value}`,acepta_avisos:"sí",acepta_novedades:"sí",
     texto_aceptado:`Acepto recibir avisos de coches y novedades de ${CFG.nombre}. Puedo darme de baja cuando quiera.`},e.target);
   $("nthanks").hidden=false;
-  if(ok){MAIL.correo=correo;saveMail();$("nthanks").textContent="Hecho. En cuanto entre un coche así, te escribimos.";e.target.querySelector("button[type=submit]").textContent="Apuntado"}
+  if(ok){MAIL.correo=correo;saveMail();$("nthanks").textContent="¡Ya estás dentro! En cuanto entre un coche así, te escribimos.";e.target.querySelector("button[type=submit]").textContent="¡Apuntado!"}
   else $("nthanks").innerHTML=`<span class="err">${FALLO}</span>`});
-$("fnews").addEventListener("submit",async e=>{e.preventDefault();const correo=$("fmail").value.trim();
-  const ok=await enviar({tipo:"novedades",correo,acepta_novedades:"sí",texto_aceptado:"Acepto recibir novedades."},e.target);
-  e.target.querySelector("button").textContent=ok?"Apuntado":"Error, prueba por WhatsApp";if(ok){MAIL.correo=correo;saveMail()}});
+{const c=HERO[1]||HERO[0];const cb=document.querySelector(".cbg");if(c&&cb)cb.style.setProperty("--cbg",`url("${purl(c.ph[0],1600)}")`)}
+{const tl=$("tline");if(tl){if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tl.classList.add("on");io.disconnect()}}),{threshold:.3});io.observe(tl)}else tl.classList.add("on")}}
 
 /* privacidad */
 $("privtxt").innerHTML=`<a class="back" href="#inicio">${IC.back} Volver</a><h1>Política de <b>privacidad</b></h1>

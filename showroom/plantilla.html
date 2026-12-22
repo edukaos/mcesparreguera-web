@@ -12,8 +12,6 @@
 <style>{{CSS}}</style>
 </head>
 <body>
-<body>
-
 <header id="hd">
   <a class="logo" href="#inicio" aria-label="{{NOMBRE}}, inicio"><img class="ll" src="img/logo.png" alt="{{NOMBRE}}" width="141" height="52"><img class="ld" src="img/logo-oscuro.png" alt="" width="141" height="52"></a>
   <nav class="top">
@@ -102,31 +100,11 @@
   <section class="band how">
     <div class="wrap">
       <h2>Comprar aquí <b>son tres pasos</b></h2>
-      <div class="st">
-        <div class="s"><div class="n">1</div><h3>Elige y escríbenos</h3><p>Por WhatsApp o llamando. Te contestamos con todo lo que quieras saber del coche.</p></div>
-        <div class="s"><div class="n">2</div><h3>Ven a verlo y pruébalo</h3><p>Reserva día y hora desde la ficha y te lo tenemos preparado en Esparreguera.</p></div>
-        <div class="s"><div class="n">3</div><h3>Te lo llevas</h3><p>Nos encargamos del cambio de nombre. Si lo quieres en casa, el transporte se presupuesta aparte.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band news" id="avisos">
-    <div class="wrap ng">
-      <div>
-        <h2>Avísame cuando entre <b>un coche así</b></h2>
-        <p class="mut">Dinos qué buscas y te escribimos en cuanto llegue uno, antes de que salga en ningún portal.</p>
-      </div>
-      <form id="nform" class="nf"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="nrow">
-          <div><label class="fl" for="ntipo">Tipo</label><select id="ntipo"></select></div>
-          <div><label class="fl" for="npres">Hasta</label><select id="npres"></select></div>
-        </div>
-        <label class="fl" for="nemail">Correo electrónico</label>
-        <input type="email" id="nemail" required placeholder="tu@correo.com" autocomplete="email">
-        <label class="ck"><input type="checkbox" id="nok" required> <span>Acepto recibir avisos de coches y novedades de {{NOMBRE}}. Puedo darme de baja cuando quiera. <a href="#privacidad">Política de privacidad</a></span></label>
-        <button class="btn or" type="submit">Avisarme</button>
-        <p class="ok2" id="nthanks" hidden aria-live="polite"></p>
-      </form>
+      <ol class="tline" id="tline">
+        <li class="ts" style="--i:0"><div class="ti"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><span class="nb">1</span></div><div class="tx"><span class="when">Hoy mismo</span><h3>Elige y escríbenos</h3><p>Por WhatsApp o llamando. Te contestamos con todo lo que quieras saber del coche.</p></div></li>
+        <li class="ts" style="--i:1"><div class="ti"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/></svg></span><span class="nb">2</span></div><div class="tx"><span class="when">Cuando te venga bien</span><h3>Ven a verlo y pruébalo</h3><p>Reserva día y hora desde la ficha y te lo tenemos preparado en Esparreguera.</p></div></li>
+        <li class="ts" style="--i:2"><div class="ti"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg></span><span class="nb">3</span></div><div class="tx"><span class="when">Listo para conducir</span><h3>Te lo llevas</h3><p>Nos encargamos del cambio de nombre. Si lo quieres en casa, el transporte se presupuesta aparte.</p></div></li>
+      </ol>
     </div>
   </section>
 
@@ -137,7 +115,7 @@
         <p style="opacity:.85;max-width:46ch">Garantía según condiciones de venta. Pregúntanos por cualquier coche antes de venir y te lo dejamos listo para probar.</p>
       </div>
       <div class="c">
-        <div class="r"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>{{DIRECCION}} · {{CP}} Esparreguera</div>{{HORARIO}}
+        <div class="r"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>{{DIRECCION}} · {{CP}} Esparreguera</div>
         <div class="r"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{{TELF}} · también WhatsApp</div>
         <div class="row2"><a class="btn wa" href="https://wa.me/{{WA}}" data-waic>Escribir por WhatsApp</a><a class="btn ghost" href="tel:+34{{TEL}}">Llamar</a></div>
       </div>
@@ -207,7 +185,40 @@
   <div class="scroll" id="cmpt"></div>
 </dialog>
 
-<footer><div class="wrap" style="align-items:center"><span class="logo"><img src="img/logo-oscuro.png" alt="{{NOMBRE}}" width="120" height="44"></span><span>{{NOMBRE}} · {{DIRECCION}} · Esparreguera (Barcelona) · {{TELF}}</span><form class="fnews" id="fnews"><label for="fmail">Novedades y coches nuevos</label><div><input type="email" id="fmail" required placeholder="tu@correo.com" autocomplete="email"><button class="btn or" type="submit">Apuntarme</button></div><label class="ck"><input type="checkbox" id="fmok" required> <span>Acepto recibir novedades. <a href="#privacidad">Privacidad</a></span></label></form><span><a href="#privacidad">Privacidad</a> · Versión de prueba</span></div></footer>
+<section class="club" id="avisos">
+  <div class="cbg" aria-hidden="true"></div>
+  <div class="wrap cg">
+    <div class="cc">
+      <span class="ck2">Club {{NOMBRE}}</span>
+      <h2>Entérate <b>antes que nadie</b></h2>
+      <p>Los coches buenos se van rápido. Apúntate y te escribimos en cuanto llegue uno como el que buscas, antes de subirlo a ningún portal.</p>
+      <ul class="perks">
+        <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1 6L12 16.8 6.8 19.5l1-6L3.4 9.3l6-.8z"/></svg></span><span><b>Primero tú</b>Los coches nuevos te llegan antes de publicarlos.</span></li>
+        <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><span><b>Bajadas de precio</b>Te avisamos si rebajamos uno que te interesa.</span></li>
+        <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></span><span><b>Sin agobios</b>Como mucho un correo a la semana. Te das de baja con un clic.</span></li>
+      </ul>
+    </div>
+    <form id="nform" class="cf"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <h3>¿Qué buscas?</h3>
+      <div class="ctypes" id="ctypes"></div>
+      <label class="fl" for="npres">Hasta</label>
+      <select id="npres"></select>
+      <label class="fl" for="nemail">Tu correo</label>
+      <div class="cin"><input type="email" id="nemail" required placeholder="tu@correo.com" autocomplete="email"><button class="btn or" type="submit">Apuntarme</button></div>
+      <label class="ck"><input type="checkbox" id="nok" required> <span>Acepto recibir avisos de coches y novedades de {{NOMBRE}}. <a href="#privacidad">Política de privacidad</a></span></label>
+      <p class="ok2" id="nthanks" hidden aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+<footer>
+  <div class="wrap fgrid">
+    <div class="fb"><span class="logo"><img src="img/logo-oscuro.png" alt="{{NOMBRE}}" width="120" height="44"></span><p>Coches de ocasión revisados en Esparreguera (Barcelona). Nos encargamos del cambio de nombre.</p></div>
+    <div><h4>Visítanos</h4><p>{{DIRECCION}}<br>{{CP}} Esparreguera (Barcelona)</p><a href="{{MAPS}}" target="_blank" rel="noopener">Cómo llegar</a></div>
+    <div><h4>Contacto</h4><p><a href="tel:+34{{TEL}}">{{TELF}}</a><br><a href="https://wa.me/{{WA}}">WhatsApp</a></p>{{HORARIO_PIE}}</div>
+    <div><h4>La web</h4><p><a href="#stock">Coches en venta</a><br><a href="#test">Ayúdame a elegir</a><br><a href="#cabe">¿Cabe lo mío?</a><br><a href="#avisos">Avisos de coches nuevos</a></p></div>
+  </div>
+  <div class="wrap fleg2"><span>© {{ANIO}} {{NOMBRE}}</span><span><a href="#privacidad">Privacidad y cookies</a></span><span>Versión de prueba</span></div>
+</footer>
 
 <script>window.MC={{DATOS}};</script>
 <script src="app.js?v={{VERSION}}"></script>
