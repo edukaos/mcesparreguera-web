@@ -560,6 +560,8 @@ function route(){const h=location.hash.slice(1)||"inicio";
   hd.classList.toggle("solid",isF||isP||scrollY>60);
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
 }
+/* al abrir la reserva, la página baja hasta el calendario sin que lo tape la cabecera */
+document.addEventListener("toggle",e=>{const d=e.target;if(d.id==="bookd"&&d.open){setTimeout(()=>{const hb=document.querySelector("header");const off=(hb?hb.offsetHeight:0)+14;const y=d.getBoundingClientRect().top+scrollY-off;scrollTo({top:y,behavior:reduce?"auto":"smooth"})},60)}},true);
 addEventListener("hashchange",route);
 renderStock();renderQ();renderFit();favUI();trayUI();route();
 }
