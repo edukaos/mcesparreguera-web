@@ -176,7 +176,7 @@ $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 $("cmpt").addEventListener("click",e=>{if(e.target.closest("a"))$("dlg").close()});
 
 /* test: tres preguntas */
-const USES=[["ciudad","Ciudad y diario","Fácil de aparcar, gasta poco","ciudad",11],["familia","Familia y viajes","Sitio y maletero","familia",15],["trabajo","Trabajo y carga","Furgonetas y carga","trabajo",9],["aventura","Escapadas y campo","Camper, 4x4 y caminos","escapadas",13],["placer","Darme un gusto","Potencia y estilo","gusto",7]];
+const USES=[["ciudad","Ciudad y diario","Fácil de aparcar, gasta poco","ciudad","--w:200%;--x:64%"],["familia","Familia y viajes","Sitio y maletero","familia","--w:185%;--x:62%"],["trabajo","Trabajo y carga","Furgonetas y carga","trabajo","--w:190%;--x:66%"],["aventura","Escapadas y campo","Camper, 4x4 y caminos","escapadas","--w:150%;--x:60%"],["placer","Darme un gusto","Potencia y estilo","gusto","--w:210%;--x:66%;--y:-2%"]];
 const QMIN=PMIN,QMAX=PMAX+500,QSTEP=500;
 const Q1=QMIN+(PMAX-QMIN)/3,Q2=QMIN+(PMAX-QMIN)*2/3;
 const tierOf=v=>v>=QMAX?["#2f3c45","Sin límite"]:v<=Q1?["#7db6f0","Económico"]:v<=Q2?["#2a72c4","Equilibrado"]:["#0d56a5","Más completo"];
@@ -187,7 +187,7 @@ function renderQ(){
   const back=qs>0?`<button class="lnk" data-act="back">← Atrás</button>`:"";
   let h="";
   if(qs===0){h=`<div class="qh"><h3>¿Para qué lo vas a usar sobre todo?</h3><button class="lnk" data-act="skip">Me da igual</button></div>
-    <div class="uses">${USES.map(u=>`<button class="uc" data-use="${u[0]}" aria-pressed="${st.q.uso===u[0]}"><span class="scn" style="--b:${u[4]}%"><img class="bg" src="img/quiz/fondo-${u[3]}.webp" alt=""><span class="mv"><span class="sh"></span><img class="car" src="img/quiz/coche-${u[3]}.webp" alt=""></span></span><span class="t"><b>${u[1]}</b><small>${u[2]}</small></span></button>`).join("")}</div>`}
+    <div class="uses">${USES.map(u=>`<button class="uc" data-use="${u[0]}" aria-pressed="${st.q.uso===u[0]}"><span class="scn" style="${u[4]}"><img class="bg" src="img/quiz/fondo-${u[3]}.webp" alt=""><span class="mv"><span class="sh"></span><img class="car" src="img/quiz/coche-${u[3]}.webp" alt=""></span></span><span class="t"><b>${u[1]}</b><small>${u[2]}</small></span></button>`).join("")}</div>`}
   if(qs===1){const v=st.q.pres&&st.q.pres<99999?st.q.pres:Math.round((QMIN+PMAX)/2/QSTEP)*QSTEP;
     const mid=n=>eu(Math.round(n/500)*500);
     h=`<div class="qh">${back}<h3>¿Hasta cuánto quieres gastar?</h3><button class="lnk" data-act="any">Me da igual</button></div>
