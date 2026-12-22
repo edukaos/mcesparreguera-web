@@ -19,12 +19,13 @@ def rep(a, b, todas=False):
     if a not in s:
         print("AVISO: no encontrado ->", a[:90]); return
     s = s.replace(a, b) if todas else s.replace(a, b, 1)
-rep('<a href="#propuestas">Propuestas</a>', '<a href="#visita">Visítanos</a>')
+if 'href="#visita" class="hide">' in s: s = re.sub(r'\s*<a href="#propuestas">Propuestas</a>', '', s, count=1)
+else: rep('<a href="#propuestas">Propuestas</a>', '<a href="#visita">Visítanos</a>')
 rep('<input type="range" id="pmax" min="7000" max="34000" step="500" value="34000">', '<input type="range" id="pmax" min="0" max="100000" step="500" value="100000">')
 rep('<section class="band show" id="giro">', '<section class="band show" id="giro" hidden>')
 s = re.sub(r'<p style="opacity:\.85">Montado solo con las fotos de siempre de Drive\.[^<]*</p>', '<p style="opacity:.85">Arrastra a los lados para darle la vuelta, o déjalo girar solo.</p>', s)
 rep('<section class="band fit" id="cabe">', '<section class="band fit" id="cabe" hidden>')
-rep('<span>Litros aproximados de cada modelo</span>', '<span>Litros de maletero de cada coche</span>')
+s = s.replace("Litros aproximados de cada modelo", "Litros de maletero de cada coche")
 s = re.sub(r'<select id="npres">.*?</select>', '<select id="npres"></select>', s, flags=re.S)
 s = re.sub(r'<select id="ntipo">.*?</select>', '<select id="ntipo"></select>', s, flags=re.S)
 s = re.sub(r'(<div class="ctypes" id="ctypes">).*?(</div>)', r'\1\2', s, flags=re.S)
@@ -50,7 +51,7 @@ s = s.replace('href="#propuestas"', 'href="#privacidad"')
 s = re.sub(r'\s*\(Prototipo[^)]*\)', '', s)
 # datos del negocio
 for a, b in [("Multiservice Car", "{{NOMBRE}}"), ("Carrer Enclusa, 169", "{{DIRECCION}}"), ("08292", "{{CP}}"), ("624 00 20 94", "{{TELF}}"),
-             ("+34624002094", "+34{{TEL}}"), ("34624002094", "{{WA}}")]:
+             ("+34624002094", "+34{{TEL}}"), ("https://www.instagram.com/mcesparreguera/", "https://www.instagram.com/{{IG}}/"), ("@mcesparreguera", "@{{IG}}"), ("34624002094", "{{WA}}")]:
     s = s.replace(a, b)
 # casilla trampa contra robots en cada formulario
 for fid in ["nform", "fform", "aform", "fnews"]:

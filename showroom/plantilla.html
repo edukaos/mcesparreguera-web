@@ -17,16 +17,16 @@
   <nav class="top">
     <a href="#stock" class="hide">Coches</a>
     <a href="#test" class="hide">Ayúdame a elegir</a>
-    <a href="#visita">Visítanos</a>
-    <a href="#stock" class="favn" id="favnav" aria-label="Favoritos"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg><span id="favc" hidden>0</span></a>
+    <a href="#visita" class="hide">Visítanos</a>
+    <a href="https://wa.me/{{WA}}" class="nwa" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg><span>WhatsApp</span></a>
+    <a href="#" class="favn" id="favnav" aria-label="Mis favoritos"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg><span id="favc" hidden>0</span></a>
   </nav>
 </header>
 
 <main id="vInicio">
   <section class="hero" id="inicio">
-    <div id="slides"></div><div class="lb t"></div><div class="lb b"></div>
+    <div id="slides"></div><div class="capt" id="capt"></div><div class="lb t"></div><div class="lb b"></div>
     <div class="in">
-      <div class="capt" id="capt"></div>
       <div class="dots" id="dots"></div>
       <h1>Coches revisados, <b>vistos por todos lados</b></h1>
       <p class="lead">Gíralos en 360°, compáralos y reserva tu visita en Esparreguera en un minuto. Nos encargamos del cambio de nombre.</p>
@@ -44,6 +44,33 @@
     </div>
   </section>
   <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+  <section class="band" id="stock">
+    <div class="wrap">
+      <div class="shead">
+        <div class="count" id="count"></div>
+        <div class="bar2">
+          <label class="mut" for="sort" style="font-size:14px">Ordenar</label>
+          <select id="sort">
+            <option value="new">Últimos llegados</option>
+            <option value="pa">Precio más bajo</option>
+            <option value="pd">Precio más alto</option>
+            <option value="km">Menos kilómetros</option>
+            <option value="y">Más nuevos</option>
+          </select>
+        </div>
+      </div>
+      <div class="filt" id="filt">
+        <label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="fq" placeholder="Busca marca o modelo: León, Mercedes…" aria-label="Buscar marca o modelo"></label>
+        <select id="ffuel" aria-label="Combustible"><option value="">Combustible: todos</option><option>Gasolina</option><option>Diésel</option><option>GLP</option></select>
+        <select id="fyear" aria-label="Año"><option value="0">Año: cualquiera</option><option value="2020">Desde 2020</option><option value="2015">Desde 2015</option><option value="2010">Desde 2010</option></select>
+        <select id="fkm" aria-label="Kilómetros"><option value="0">Km: cualquiera</option><option value="100000">Hasta 100.000 km</option><option value="150000">Hasta 150.000 km</option><option value="200000">Hasta 200.000 km</option></select>
+        <button class="chip" id="onlyfav" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>Solo favoritos</button>
+      </div>
+      <div class="actf" id="actf"></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
 
   <section class="band show" id="giro" hidden>
     <div class="wrap grid">
@@ -70,32 +97,15 @@
   <section class="band fit" id="cabe" hidden>
     <div class="wrap">
       <h2>¿Cabe lo mío? <b>Dinos qué llevas</b></h2>
-      <p class="mut" style="max-width:60ch;margin-top:10px">Marca lo que sueles cargar y te decimos en qué coches entra, con el maletero dibujado a escala.</p>
+      <p class="mut" style="max-width:60ch;margin-top:10px">Marca lo que sueles cargar y te decimos en qué coches entra y cuánto maletero te queda libre.</p>
       <div class="chips" id="fitc"></div>
       <div class="fl2" id="fitl"></div>
-      <div class="fleg"><span><i></i>Maletero normal</span><span><i class="d"></i>Con los asientos de atrás abatidos</span><span>Litros de maletero de cada coche</span></div>
+      <div style="text-align:center;margin-top:22px"><button class="btn ghost" id="fitmore" type="button"></button></div>
+      <p class="ex" style="margin-top:18px">Litros de maletero de cada coche. Si dudas, tráetelo y lo probamos.</p>
     </div>
   </section>
 
-  <section class="band" id="stock">
-    <div class="wrap">
-      <div class="shead">
-        <div class="count" id="count"></div>
-        <div class="bar2">
-          <button class="chip" id="onlyfav" aria-pressed="false">Solo favoritos</button>
-          <label class="mut" for="sort" style="font-size:14px">Ordenar</label>
-          <select id="sort">
-            <option value="new">Últimos llegados</option>
-            <option value="pa">Precio más bajo</option>
-            <option value="pd">Precio más alto</option>
-            <option value="km">Menos kilómetros</option>
-            <option value="y">Más nuevos</option>
-          </select>
-        </div>
-      </div>
-      <div class="cards" id="cards"></div>
-    </div>
-  </section>
+
 
   <section class="band how">
     <div class="wrap">
@@ -145,17 +155,19 @@
     </div>
   </form>
 </dialog>
-<dialog id="vdlg" class="mini"><form id="vform">
-  <div class="dh"><h3>Enséñamelo <b>en vídeo</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="mb">
-    <p class="mut" id="vtxt"></p>
-    <span class="fl">¿Qué quieres ver?</span>
+<dialog id="vdlg" class="mini vd2"><form id="vform">
+  <div class="vhead"><img id="vimg" src="" alt=""><div class="vhx"><span class="tag">Vídeo a la carta</span><h3>Enséñamelo <b>en vídeo</b></h3><p id="vtxt"></p></div><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mb vbody">
+    <div class="vstep"><span class="vn">1</span><span class="fl">¿Qué quieres ver? <small>Elige todo lo que quieras</small></span></div>
     <div class="vopts" id="vopts"></div>
-    <textarea id="vmore" placeholder="Algo concreto (opcional): un rasguño, el techo, cómo se abate el asiento…"></textarea>
-    <span class="fl">¿Cómo?</span>
-    <div class="seg" id="vmode"><button type="button" class="chip" aria-pressed="true" data-v="v">Vídeo grabado</button><button type="button" class="chip" aria-pressed="false" data-v="l">Videollamada</button></div>
-    <a class="btn wa" id="vgo" href="#" target="_blank" rel="noopener"> Pedir por WhatsApp</a>
-    <p class="note">Te lo grabamos y te lo mandamos por WhatsApp, normalmente el mismo día.</p>
+    <textarea id="vmore" placeholder="¿Algo concreto? Un rasguño, el techo, cómo se abaten los asientos…"></textarea>
+    <div class="vstep"><span class="vn">2</span><span class="fl">¿Cómo prefieres verlo?</span></div>
+    <div class="seg2" id="vmode">
+      <button type="button" class="mode" aria-pressed="true" data-v="v"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span><b>Vídeo grabado</b><small>Te lo mandamos por WhatsApp</small><span class="ckm"></span></button>
+      <button type="button" class="mode" aria-pressed="false" data-v="l"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><b>Videollamada</b><small>Lo vemos juntos en directo</small><span class="ckm"></span></button>
+    </div>
+    <a class="btn wa vsend" id="vgo" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    <p class="note" style="text-align:center">Normalmente te contestamos el mismo día.</p>
   </div></form></dialog>
 <dialog id="adlg" class="mini"><form id="aform"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="dh"><h3>Avísame de <b>este coche</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -180,6 +192,11 @@
     <div class="row2"><button class="btn ghost" type="button" id="scopy" style="flex:1">Copiar enlace</button><button class="btn ghost" type="button" id="snat" style="flex:1" hidden>Más opciones</button></div>
     <p class="note">Lo reciben con la foto y el precio, y al tocar entran directo a la ficha.</p>
   </div></dialog>
+<dialog id="favdlg" class="mini">
+  <div class="dh"><h3>Tus <b>favoritos</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mb"><div id="favl" class="favl"></div><div class="row2" id="favf"><button class="btn ghost" id="favsh" style="flex:1">Compartir</button><button class="btn or" id="favcmp" style="flex:1">Comparar</button></div></div>
+</dialog>
+<a class="fwa" href="https://wa.me/{{WA}}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg></a>
 <dialog id="dlg">
   <div class="dh"><h3>Comparar coches</h3><button class="x" id="dlgx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="scroll" id="cmpt"></div>
@@ -189,7 +206,6 @@
   <div class="cbg" aria-hidden="true"></div>
   <div class="wrap cg">
     <div class="cc">
-      <span class="ck2">Club {{NOMBRE}}</span>
       <h2>Entérate <b>antes que nadie</b></h2>
       <p>Los coches buenos se van rápido. Apúntate y te escribimos en cuanto llegue uno como el que buscas, antes de subirlo a ningún portal.</p>
       <ul class="perks">
@@ -201,7 +217,7 @@
     <form id="nform" class="cf"><input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <h3>¿Qué buscas?</h3>
       <div class="ctypes" id="ctypes"></div>
-      <label class="fl" for="npres">Hasta</label>
+      <label class="fl" for="npres">Presupuesto</label>
       <select id="npres"></select>
       <label class="fl" for="nemail">Tu correo</label>
       <div class="cin"><input type="email" id="nemail" required placeholder="tu@correo.com" autocomplete="email"><button class="btn or" type="submit">Apuntarme</button></div>
@@ -214,7 +230,7 @@
   <div class="wrap fgrid">
     <div class="fb"><span class="logo"><img src="img/logo-oscuro.png" alt="{{NOMBRE}}" width="120" height="44"></span><p>Coches de ocasión revisados en Esparreguera (Barcelona). Nos encargamos del cambio de nombre.</p></div>
     <div><h4>Visítanos</h4><p>{{DIRECCION}}<br>{{CP}} Esparreguera (Barcelona)</p><a href="{{MAPS}}" target="_blank" rel="noopener">Cómo llegar</a></div>
-    <div><h4>Contacto</h4><p><a href="tel:+34{{TEL}}">{{TELF}}</a><br><a href="https://wa.me/{{WA}}">WhatsApp</a></p>{{HORARIO_PIE}}</div>
+    <div><h4>Contacto</h4><p><a href="tel:+34{{TEL}}">{{TELF}}</a><br><a href="https://wa.me/{{WA}}">WhatsApp</a><br><a href="https://www.instagram.com/{{IG}}/" target="_blank" rel="noopener">Instagram @{{IG}}</a></p>{{HORARIO_PIE}}</div>
     <div><h4>La web</h4><p><a href="#stock">Coches en venta</a><br><a href="#test">Ayúdame a elegir</a><br><a href="#cabe">¿Cabe lo mío?</a><br><a href="#avisos">Avisos de coches nuevos</a></p></div>
   </div>
   <div class="wrap fleg2"><span>© {{ANIO}} {{NOMBRE}}</span><span><a href="#privacidad">Privacidad y cookies</a></span><span>Versión de prueba</span></div>

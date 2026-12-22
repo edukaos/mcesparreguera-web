@@ -128,21 +128,35 @@ const card=c=>{const f=st.fav.includes(c.id),k=st.cmp.includes(c.id);
   <label class="cmp"><input type="checkbox" data-cmp="${c.id}" ${k?"checked":""}> Comparar</label></div></div></article>`;};
 const sorters={new:(a,b)=>b.ord-a.ord,pa:(a,b)=>a.p-b.p,pd:(a,b)=>b.p-a.p,km:(a,b)=>(a.km??1e9)-(b.km??1e9),y:(a,b)=>(b.y||0)-(a.y||0)};
 const resv=(a,b)=>(a.est==="reservado")-(b.est==="reservado");
+function fillRows(){const g=$("cards"),cs=[...g.querySelectorAll(".card")];cs.forEach(c=>c.classList.remove("wide"));const cols=getComputedStyle(g).gridTemplateColumns.split(" ").length;if(cols<2)return;let extra=(cols-cs.length%cols)%cols;for(let i=0;i<cs.length&&extra>0;i++){cs[i].classList.add("wide");extra--}}
+addEventListener("resize",()=>fillRows());
+const sinAc=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function renderStock(){
   $("pout").textContent=st.pmax>=PMAX?"Sin límite":"hasta "+eu(st.pmax);
-  const base=C.filter(c=>c.p<=st.pmax&&(st.tipo==="Todos"||c.c===st.tipo));
+  const q=sinAc((st.fq||"").trim()),nm=c=>sinAc(name(c)+" "+c.v+" "+c.c);
+  const base=C.filter(c=>c.p<=st.pmax&&(st.tipo==="Todos"||c.c===st.tipo)&&(!q||nm(c).includes(q))&&(!st.ff||c.f===st.ff)&&(!st.fy||(c.y||0)>=st.fy)&&(!st.fk||(c.km!=null&&c.km<=st.fk)));
+  const chipsA=[q&&["fq","«"+st.fq+"»"],st.ff&&["ff",st.ff],st.fy&&["fy","Desde "+st.fy],st.fk&&["fk","Hasta "+th(st.fk)+" km"],st.tipo!=="Todos"&&["tipo",st.tipo],st.pmax<PMAX&&["pmax","Hasta "+eu(st.pmax)],st.onlyfav&&["onlyfav","Solo favoritos"]].filter(Boolean);
+  $("actf").innerHTML=chipsA.length?chipsA.map(a=>`<button class="af" data-clr="${a[0]}">${esc(a[1])} <span aria-hidden="true">×</span></button>`).join("")+`<button class="af clr" data-clr="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Quitar filtros</button>`:"";
   const L=base.filter(c=>!st.onlyfav||st.fav.includes(c.id)).sort((a,b)=>resv(a,b)||sorters[st.sort](a,b));
   $("fgo").textContent=`Ver ${base.length} ${base.length===1?"coche":"coches"}`;
-  $("count").innerHTML=st.onlyfav?`<em>${L.length}</em> ${L.length===1?"favorito":"favoritos"}`:`<em>${L.length}</em> ${L.length===1?"coche":"coches"} para ti`;
+  setTimeout(fillRows);$("count").innerHTML=st.onlyfav?`<em>${L.length}</em> ${L.length===1?"favorito":"favoritos"}`:`<em>${L.length}</em> ${L.length===1?"coche":"coches"} para ti`;
   $("cards").innerHTML=L.length?L.map(card).join(""):st.onlyfav?`<div class="empty"><h3>Aún no tienes favoritos${base.length<C.length?" con estos filtros":""}</h3><p class="mut">Toca el corazón de cualquier coche para guardarlo aquí.</p><button class="btn or" type="button" id="offfav">Ver todos los coches</button></div>`:`<div class="empty"><h3>Ahora mismo no hay ninguno así</h3><p class="mut">Amplía el presupuesto o escríbenos: te avisamos cuando entre uno.</p><a class="btn wa" href="${wa("Hola, busco un coche "+(st.tipo!=="Todos"?st.tipo.toLowerCase()+" ":"")+(st.pmax<PMAX?"de hasta "+eu(st.pmax):"")+". ¿Me avisáis si entra alguno?")}">Avísame por WhatsApp</a></div>`;
 }
+$("ffuel").innerHTML=`<option value="">Combustible: todos</option>`+[...new Set(C.map(c=>c.f).filter(Boolean))].sort().map(f=>`<option>${esc(f)}</option>`).join("");
+$("fq").oninput=e=>{st.fq=e.target.value;renderStock()};
+$("ffuel").onchange=e=>{st.ff=e.target.value;renderStock()};$("fyear").onchange=e=>{st.fy=+e.target.value;renderStock()};$("fkm").onchange=e=>{st.fk=+e.target.value;renderStock()};
+$("actf").onclick=e=>{const b=e.target.closest("[data-clr]");if(!b)return;const k=b.dataset.clr,all=k==="all";
+  if(all||k==="fq"){st.fq="";$("fq").value=""}if(all||k==="ff"){st.ff="";$("ffuel").value=""}if(all||k==="fy"){st.fy=0;$("fyear").value="0"}if(all||k==="fk"){st.fk=0;$("fkm").value="0"}
+  if(all||k==="onlyfav"){st.onlyfav=false;$("onlyfav").setAttribute("aria-pressed",false)}
+  if(all||k==="tipo"){st.tipo="Todos";document.querySelectorAll("#tipos .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==="Todos"))}
+  if(all||k==="pmax"){st.pmax=PMAX;$("pmax").value=PMAX;$("pmax").dispatchEvent(new Event("input"))}renderStock()};
 const setOnlyFav=v=>{st.onlyfav=v;$("onlyfav").setAttribute("aria-pressed",v);renderStock()};
 $("sort").onchange=e=>{st.sort=e.target.value;renderStock()};
 $("onlyfav").onclick=()=>setOnlyFav(!st.onlyfav);
 $("cards").addEventListener("click",e=>{if(e.target.id==="offfav")setOnlyFav(false)});
-$("favnav").onclick=e=>{e.preventDefault();if(location.hash.startsWith("#coche-")||location.hash==="#privacidad")location.hash="stock";setOnlyFav(true);setTimeout(()=>$("stock").scrollIntoView(),40)};
+$("favnav").onclick=e=>{e.preventDefault();favPanel()};
 let pendFav=null;
-const doFav=id=>{const added=!st.fav.includes(id);st.fav=added?[...st.fav,id]:st.fav.filter(x=>x!==id);save();
+const doFav=id=>{const added=!st.fav.includes(id);st.fav=added?[...st.fav,id]:st.fav.filter(x=>x!==id);save();toast(added?"Guardado en favoritos":"Quitado de favoritos");
   document.querySelectorAll(`[data-fav="${id}"]`).forEach(x=>x.setAttribute("aria-pressed",st.fav.includes(id)));favUI();if(st.onlyfav)renderStock();return added};
 $("fform").addEventListener("submit",async e=>{e.preventDefault();const correo=$("femail").value.trim(),nov=$("fok").checked;
   const id=pendFav;if(id&&!st.fav.includes(id))doFav(id);
@@ -247,22 +261,44 @@ const ITEMS=[
  ["golf","Palos de golf",130,1,'<path d="M12 21V3l6 3-6 3"/><path d="M8 21h8"/>'],
  ["silla","Silla de ruedas plegada",140,0,'<circle cx="10" cy="17" r="4"/><path d="M10 4v9h6l2 6M10 9h6"/>'],
  ["obra","Material de obra",1500,1,'<rect x="3" y="12" width="18" height="8"/><path d="M6 12V8h12v4M3 16h18"/>']];
-let FITSEL=["carrito","compra"];
+let FITSEL=["carrito","compra"],FITALL=false;
 const FITC=C.filter(c=>c.l);
 const SCALE=Math.max(1300,...FITC.map(c=>c.L||c.l));
 const fitOf=c=>{const l=c.l,L=c.L||c.l,sel=ITEMS.filter(i=>FITSEL.includes(i[0])),need=sel.reduce((a,i)=>a+i[2],0),long=sel.some(i=>i[3]);
   const v=!sel.length?"":need<=l&&(!long||l>=1000)?"y":need<=L&&(L>l||!long)?"m":"n";return {l,L,sel,need,v}};
-const trunk=c=>{const f=fitOf(c);let x=0;
-  const w=v=>Math.min(v,SCALE)/SCALE*100;
-  return `<div class="trunk" aria-hidden="true"><span class="t2" style="width:${w(f.L)}%"></span><span class="t1" style="width:${w(f.l)}%"></span>${f.sel.map(i=>{const left=x;x+=i[2];return `<span class="it${x>f.L?" over":""}" style="left:calc(${w(left)}% + 2px);width:calc(${Math.max(0,w(x)-w(left))}% - 4px)" title="${i[1]}">${SH(i[4])}</span>`}).join("")}</div>`};
-const VD={y:["y","Cabe"],m:["m","Abatiendo asientos"],n:["n","No cabe"]};
-const fitRow=(c,link=true)=>{const f=fitOf(c),v=VD[f.v];
-  return `<${link?`a href="#coche-${c.id}"`:"div"} class="fr${f.v==="n"?" no":""}"><span class="n"><b>${esc(name(c))}</b><small>${th(f.l)} l${c.L?` · ${th(f.L)} l abatidos`:""}</small></span>${trunk(c)}<span class="vd ${v?v[0]:""}">${v?v[1]:"Elige qué llevas"}</span></${link?"a":"div"}>`};
+const gauge=(lab,cap,need)=>{const pc=Math.round(need/cap*100),w=Math.min(100,pc);return `<div class="gz"><div class="gzh"><span>${lab}</span><b>${th(cap)} l</b></div><div class="gzb"><i class="${pc>100?"over":pc>85?"tight":""}" style="width:${w}%"></i></div><small>${pc>100?`Faltan ${th(need-cap)} l`:`Usarías el ${pc} %`}</small></div>`};
+const VD={y:["y","Cabe","✓"],m:["m","Abatiendo asientos","↺"],n:["n","No cabe","✕"]};
+const fitRow=(c,link=true)=>{const f=fitOf(c),v=VD[f.v],tag=link?`a href="#coche-${c.id}"`:"div";
+  return `<${tag} class="fcard ${f.v||"e"}"><div class="fh"><span><b>${esc(name(c))}</b><small>${[c.c,c.y].filter(Boolean).join(" · ")}</small></span>${v?`<span class="pill2 ${v[0]}">${v[2]} ${v[1]}</span>`:""}</div>
+  ${f.sel.length?`<div class="fis">${f.sel.map(i=>`<span title="${i[1]}">${SH(i[4])}</span>`).join("")}<em>${th(f.need)} l en total</em></div>`:`<p class="mut" style="margin:0;font-size:14px">Marca arriba lo que llevas.</p>`}
+  ${gauge("Maletero",f.l,f.need)}${f.L>f.l&&f.v!=="y"?gauge("Con asientos abatidos",f.L,f.need):""}
+  </${link?"a":"div"}>`};
+
+/* silueta con el maletero llenándose */
+const SIL={
+ small:{n:"Coche pequeño",body:"M18 86 L20 66 Q24 56 44 52 L84 32 Q98 25 150 25 L182 27 Q196 29 214 46 L250 54 Q270 58 272 72 L272 86 Z",win:"M90 36 Q100 31 146 31 L176 33 Q186 35 198 47 L92 49 Z",tr:[22,38,58,48],w:[64,226]},
+ mid:{n:"Coche mediano",body:"M14 86 L16 62 Q22 54 52 50 L92 30 Q108 23 164 23 L198 25 Q214 28 232 46 L270 54 Q290 58 292 72 L292 86 Z",win:"M98 34 Q110 29 160 29 L192 31 Q204 34 216 47 L98 49 Z",tr:[18,40,64,46],w:[66,244]},
+ big:{n:"Furgoneta o camper",body:"M10 86 L10 30 Q10 18 24 18 L204 18 Q220 18 232 34 L262 52 Q284 58 286 72 L286 86 Z",win:"M150 26 L204 26 Q214 26 222 36 L236 50 L150 50 Z",tr:[16,26,128,58],w:[60,236]}};
+const sizeOf=c=>/furgoneta|camper|monovolumen/i.test(c.c)?"big":(/berlina/i.test(c.c)&&(c.cv||0)<=100&&c.l<=400)?"small":"mid";
+const needSize=need=>need<=330?"small":need<=600?"mid":"big";
+function silOf(c){const f=fitOf(c),k=sizeOf(c),S=SIL[k],[x,y,w,h]=S.tr,pc=f.l?Math.min(1,f.need/f.l):0,fh=h*pc,col=f.v==="y"?"#5fd08a":f.v==="m"?"#f4dc95":"#f0a69d";
+  const need=needSize(f.need),lab={small:"un coche pequeño",mid:"un coche mediano",big:"una furgoneta o un coche grande"}[need];
+  const icons=f.sel.slice(0,4).map((it,i)=>`<g transform="translate(${x+6+(i%2)*((w-12)/2)} ${y+h-22-Math.floor(i/2)*20}) scale(.75)" color="#0a0f13">${it[4].replace(/<(path|rect|circle)/g,'<$1 fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"')}</g>`).join("");
+  return `<svg viewBox="0 0 300 108" aria-hidden="true"><defs><clipPath id="tc"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/></clipPath></defs>
+   <ellipse cx="150" cy="100" rx="140" ry="6" fill="rgba(0,0,0,.45)"/>
+   <path d="${S.body}" fill="#2a3640" stroke="#4d5e6b" stroke-width="1.5"/><path d="${S.win}" fill="#1a232b"/>
+   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="rgba(255,255,255,.04)" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/>
+   <g clip-path="url(#tc)"><rect class="sfill" x="${x}" y="${y+h-fh}" width="${w}" height="${fh}" fill="${col}" opacity=".85"/>${pc>0?icons:""}</g>
+   ${S.w.map(cx=>`<circle cx="${cx}" cy="86" r="15" fill="#11181e" stroke="#5d6e7b" stroke-width="3"/><circle cx="${cx}" cy="86" r="5" fill="#5d6e7b"/>`).join("")}
+  </svg><div class="silt"><span><b>${S.n}</b> · ${th(f.l)} l de maletero</span><span>${f.sel.length?`Para lo que llevas te vale ${lab}.`:"Marca qué llevas para ver cómo se llena."}</span></div>`}
 function renderFit(){
   $("fitc").innerHTML=ITEMS.map(i=>`<button class="chip" aria-pressed="${FITSEL.includes(i[0])}" data-it="${i[0]}">${SH(i[4])}${i[1]}</button>`).join("");
   const ord={y:0,m:1,n:2,"":3};
-  $("fitl").innerHTML=[...FITC].sort((a,b)=>ord[fitOf(a).v]-ord[fitOf(b).v]||a.l-b.l).map(c=>fitRow(c)).join("");
-  const fb=$("fitBox");if(fb){const c=by(fb.dataset.id);fb.querySelector(".frw").innerHTML=fitRow(c,false);fb.querySelector(".fsel").textContent=FITSEL.length?ITEMS.filter(i=>FITSEL.includes(i[0])).map(i=>i[1].toLowerCase()).join(", "):"nada marcado"}}
+  const FL=[...FITC].sort((a,b)=>ord[fitOf(a).v]-ord[fitOf(b).v]||a.l-b.l),nOk=FL.filter(c=>fitOf(c).v==="y").length;
+  $("fitl").innerHTML=(FITALL?FL:FL.slice(0,3)).map(c=>fitRow(c)).join("");
+  $("fitmore").hidden=FL.length<=3;$("fitmore").innerHTML=FITALL?"Ver menos":`Ver los ${FL.length} coches${FITSEL.length?` · ${nOk} ${nOk===1?"cabe":"caben"} sin abatir`:""}`;
+  const fb=$("fitBox");if(fb){const c=by(fb.dataset.id);fb.querySelector(".frw").innerHTML=fitRow(c,false);$("sil").innerHTML=silOf(c);fb.querySelector(".fsel").textContent=FITSEL.length?ITEMS.filter(i=>FITSEL.includes(i[0])).map(i=>i[1].toLowerCase()).join(", "):"nada marcado"}}
+$("fitmore").onclick=()=>{FITALL=!FITALL;renderFit();if(!FITALL)$("cabe").scrollIntoView({behavior:"smooth"})};
 $("fitc").onclick=e=>{const b=e.target.closest("[data-it]");if(!b)return;const k=b.dataset.it;FITSEL=FITSEL.includes(k)?FITSEL.filter(x=>x!==k):[...FITSEL,k];renderFit()};
 if(FITC.length)$("cabe").hidden=false;
 
@@ -282,6 +318,7 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
     ${has360?'<div id="fv"></div><h3 style="margin:26px 0 12px">Fotos</h3>':""}
     <div id="fp"><div class="gal" id="gal">${fotos.map((f,i)=>`<img ${pic(f,1024,"(max-width:900px) 100vw, 60vw")} alt="${esc(name(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
     ${fotos.length>1?`<div class="thumbs" id="thumbs">${fotos.map((f,i)=>`<button class="${i?"":"on"}" data-i="${i}" aria-label="Foto ${i+1}"><img src="${purl(f,320)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
+    ${textos(c)}
   </div>
   <aside class="side">
     <div><div class="mut">${esc(c.v)}</div><h1>${esc(name(c))}</h1>${c.est==="reservado"?'<span class="badge r" style="position:static;display:inline-block;margin-top:10px">Reservado</span>':""}</div>
@@ -306,7 +343,6 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
       <span class="note">Se abre WhatsApp con el mensaje escrito y te confirmamos la hora.</span>
     </div></details>
   </aside></div>
-  ${textos(c)}
   ${extras(c)}
   ${sims.length?`<h2 style="margin:64px 0 20px;font-size:clamp(26px,3vw,36px)">Parecidos de precio</h2>
   <div class="sim">${sims.map(card).join("")}</div>`:""}
@@ -321,10 +357,9 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
 }
 
 /* descripción, equipamiento y comentarios de la hoja */
-const textos=c=>{if(!c.desc&&!c.eq.length&&!c.com)return "";
-  return `<div class="desc">${c.desc?`<p>${esc(c.desc)}</p>`:""}<div>
-  ${c.eq.length?`<details class="acc"><summary>Equipamiento</summary><ul>${c.eq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}
-  ${c.com?`<details class="acc"><summary>Comentarios del vendedor</summary><p>${esc(c.com)}</p></details>`:""}</div></div>`};
+const textos=c=>`${c.desc?`<p class="mut" style="margin:26px 0 0;white-space:pre-line">${esc(c.desc)}</p>`:""}
+    ${c.eq.length?`<details class="eqd"${c.eq.length<=12?" open":""}><summary><span><b>Equipamiento</b><small>${c.eq.length} ${c.eq.length===1?"extra":"extras"} destacados</small></span><span class="chev" aria-hidden="true"></span></summary><ul class="eql">${c.eq.map(e=>`<li>${IC.check}${esc(e)}</li>`).join("")}</ul></details>`:""}
+    ${c.com?`<details class="eqd"><summary><span><b>Comentarios del vendedor</b><small>Lo que te contaríamos en persona</small></span><span class="chev" aria-hidden="true"></span></summary><p class="eqc">${esc(c.com)}</p></details>`:""}`;
 
 /* reserva de visita: calendario con los días y horas de config */
 function agenda(c){
@@ -397,7 +432,7 @@ function extras(c){
       <p class="ex">${c.cons?"Orientativo: el seguro depende de tu edad y tu historial. ":""}Normas de la ZBE: consulta siempre la vigente.</p></div>`)}
   if(c.l)boxes.push(`<div class="box" id="fitBox" data-id="${c.id}"><span class="tag">¿Cabe lo mío?</span><h3>Su maletero, a escala</h3>
       <p class="mut" style="font-size:15px">Con lo que marcaste: <span class="fsel"></span>. <a href="#cabe" style="color:var(--acc)">Cambiar</a></p>
-      <div class="frw"></div></div>`);
+      <div class="frw"></div><div class="sil" id="sil"></div></div>`);
   boxes.push(`<div class="box rt"><span class="tag">Cómo llegar</span><h3>${esc(CFG.dir)} · Esparreguera</h3>
       <div class="rmap"><svg id="rmapsv" viewBox="0 0 600 220" aria-hidden="true">
         <path d="M0 214 Q180 200 330 216 T600 190" stroke="#16212a" stroke-width="40" fill="none"/>
@@ -443,21 +478,21 @@ function initExtras(c){
 /* diálogos: vídeo, avisos, compartir */
 document.querySelectorAll("#vgo,#sgo,[data-waic]").forEach(a=>a.insertAdjacentHTML("afterbegin",IC.wa));
 document.querySelectorAll("dialog [data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-const VOPTS=["El motor arrancando en frío","Interior y salpicadero encendido","El maletero","Ruedas y bajos","Cómo suena en marcha","La carrocería de cerca"];
-let vCar=null,vSel=[VOPTS[0],VOPTS[1]],vMode="v";
+const VOPTS=[["El motor arrancando en frío",'<path d="M4 14h3l2-4h6l2 4h3v4H4z"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/>'],["Interior y salpicadero",'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M5 15l5-2M19 15l-5-2"/>'],["El maletero",'<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 8V6h8v2"/>'],["Ruedas y bajos",'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>'],["Cómo suena en marcha",'<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'],["La carrocería de cerca",'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>']];
+let vCar=null,vSel=[VOPTS[0][0],VOPTS[1][0]],vMode="v";
 const vMsg=()=>{const c=by(vCar),extra=$("vmore").value.trim(),q=`el ${name(c)}${c.y?" de "+c.y:""} (${eu(c.p)})`;
   const t=vMode==="v"?`Hola, me interesa ${q}. ¿Me podéis mandar un vídeo de: ${vSel.join(", ").toLowerCase()||"el coche"}${extra?". También: "+extra:""}? Gracias.`
     :`Hola, me interesa ${q}. ¿Podemos hacer una videollamada para verlo${vSel.length?" (sobre todo "+vSel.join(", ").toLowerCase()+")":""}${extra?". También: "+extra:""}? ¿Cuándo os va bien?`;
   $("vgo").href=wa(t)};
-const vUI=()=>{$("vopts").innerHTML=VOPTS.map(o=>`<button type="button" class="chip" aria-pressed="${vSel.includes(o)}" style="min-height:38px;font-size:14px">${o}</button>`).join("");vMsg()};
-$("vopts").onclick=e=>{const b=e.target.closest("button");if(!b)return;const o=b.textContent;vSel=vSel.includes(o)?vSel.filter(x=>x!==o):[...vSel,o];vUI()};
-$("vmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;vMode=b.dataset.v;[...$("vmode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));vMsg()};
+const vUI=()=>{$("vopts").innerHTML=VOPTS.map(o=>`<button type="button" class="opt" aria-pressed="${vSel.includes(o[0])}" data-o="${o[0]}"><span class="oic">${SH(o[1])}</span><span class="ot">${o[0]}</span><span class="ckm"></span></button>`).join("");vMsg()};
+$("vopts").onclick=e=>{const b=e.target.closest("button");if(!b)return;const o=b.dataset.o;vSel=vSel.includes(o)?vSel.filter(x=>x!==o):[...vSel,o];vUI()};
+$("vmode").onclick=e=>{const b=e.target.closest("button.mode");if(!b)return;vMode=b.dataset.v;[...$("vmode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));vMsg()};
 $("vmore").oninput=vMsg;
 const shareOpen=ids=>{const L=ids.map(by);
   $("sitems").innerHTML=L.map(c=>`<div class="shi"><img src="${purl(c.ph[0],320)}" alt=""><div><b>${esc(name(c))}${c.y?" · "+c.y:""}</b><span>${kmf(c.km)}${c.f?" · "+esc(c.f):""}</span><div class="pr">${eu(c.p)}</div></div></div>`).join("");
   $("stext").value=(L.length>1?`Mirad estos coches que he visto en ${CFG.nombre} (Esparreguera):\n\n`:`Mirad este coche que he visto en ${CFG.nombre} (Esparreguera):\n\n`)+L.map(c=>`${name(c)} ${c.y||""} · ${eu(c.p)} · ${kmf(c.km)}\n${fichaUrl(c)}`).join("\n\n")+"\n\n¿Qué os parece?";
   const upd=()=>{$("sgo").href="https://wa.me/?text="+encodeURIComponent($("stext").value)};upd();$("stext").oninput=upd;
-  $("scopy").textContent="Copiar enlace";$("scopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("stext").value).catch(()=>{});$("scopy").textContent="Copiado"};
+  $("scopy").textContent="Copiar enlace";$("scopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("stext").value).catch(()=>{});$("scopy").textContent="Copiado";toast("Enlace copiado")};
   $("snat").hidden=!navigator.share;$("snat").onclick=()=>navigator.share({title:CFG.nombre,text:$("stext").value}).catch(()=>{});
   $("sdlg").showModal()};
 $("cmpsh").onclick=()=>st.cmp.length&&shareOpen(st.cmp);
@@ -467,9 +502,9 @@ $("aform").addEventListener("submit",async e=>{e.preventDefault();const id=$("af
   if(!ok){$("amsg").innerHTML=`<span class="err">${FALLO}</span>`;return}
   MAIL.correo=correo;saveMail();
   ALERTS[id]={p:$("a1").checked,r:$("a2").checked};try{localStorage.setItem("mcAlerts",JSON.stringify(ALERTS))}catch(_){}
-  document.querySelectorAll(`[data-alert="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed","true");b.querySelector(".tlab").textContent="Avisaré"});$("adlg").close()});
+  document.querySelectorAll(`[data-alert="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed","true");b.querySelector(".tlab").textContent="Avisaré"});$("adlg").close();toast("Te avisaremos de este coche")});
 document.addEventListener("click",e=>{const v=e.target.closest("[data-video]"),a=e.target.closest("[data-alert]"),s=e.target.closest("[data-share]");
-  if(v){vCar=v.dataset.video;$("vtxt").textContent=`Te grabamos lo que quieras ver del ${name(by(vCar))} y te lo mandamos por WhatsApp. O lo vemos juntos por videollamada.`;$("vmore").value="";vUI();$("vdlg").showModal()}
+  if(v){vCar=v.dataset.video;const vc=by(vCar);$("vimg").src=purl(vc.ph[0],640);$("vtxt").textContent=[name(vc),vc.y,eu(vc.p)].filter(Boolean).join(" · ");$("vmore").value="";vUI();$("vdlg").showModal()}
   if(a){const c=by(a.dataset.alert);$("aform").dataset.id=c.id;$("amsg").textContent="";$("atxt").textContent=`Te escribimos si el ${name(c)} (ahora ${eu(c.p)}) baja de precio o si alguien lo reserva.`;$("adlg").showModal();setTimeout(()=>$("aemail").focus(),50)}
   if(s){shareOpen([s.dataset.share])}});
 
@@ -481,10 +516,23 @@ $("nform").addEventListener("submit",async e=>{e.preventDefault();const correo=$
   const ok=await enviar({tipo:"avisos coches nuevos",correo,detalles:`Tipo: ${$("ctypes").querySelector("[aria-pressed=true]")?.textContent||"Cualquiera"} · Hasta: ${$("npres").value}`,acepta_avisos:"sí",acepta_novedades:"sí",
     texto_aceptado:`Acepto recibir avisos de coches y novedades de ${CFG.nombre}. Puedo darme de baja cuando quiera.`},e.target);
   $("nthanks").hidden=false;
-  if(ok){MAIL.correo=correo;saveMail();$("nthanks").textContent="¡Ya estás dentro! En cuanto entre un coche así, te escribimos.";e.target.querySelector("button[type=submit]").textContent="¡Apuntado!"}
+  if(ok){MAIL.correo=correo;saveMail();$("nthanks").textContent="¡Ya estás dentro! En cuanto entre un coche así, te escribimos.";e.target.querySelector("button[type=submit]").textContent="¡Apuntado!";toast("¡Apuntado! Te escribiremos")}
   else $("nthanks").innerHTML=`<span class="err">${FALLO}</span>`});
 {const c=HERO[1]||HERO[0];const cb=document.querySelector(".cbg");if(c&&cb)cb.style.setProperty("--cbg",`url("${purl(c.ph[0],1600)}")`)}
 {const tl=$("tline");if(tl){if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tl.classList.add("on");io.disconnect()}}),{threshold:.3});io.observe(tl)}else tl.classList.add("on")}}
+
+{const r=$("pmax");const u=()=>r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min||1)*100)+"%");r.addEventListener("input",u);u()}
+
+/* avisos de confirmación */
+function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.innerHTML=`<span class="tk">✓</span>${esc(t)}`;el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2600)}
+/* panel de favoritos */
+function favPanel(){const L=st.fav.map(by).filter(Boolean);
+  $("favl").innerHTML=L.length?L.map(c=>`<div class="fvi"><a href="#coche-${c.id}" data-closefav><img src="${purl(c.ph[0],320)}" alt=""></a><a href="#coche-${c.id}" data-closefav class="fvt"><b>${esc(name(c))}</b><span>${[c.y,kmf(c.km)].filter(Boolean).join(" · ")}</span><em>${eu(c.p)}</em></a><button class="x" data-unfav="${c.id}" aria-label="Quitar ${esc(name(c))} de favoritos"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")
+   :`<div class="fve"><span class="fvh">${IC.heart}</span><b>Aún no tienes favoritos</b><p class="mut">Toca el corazón de cualquier coche y lo verás aquí.</p><a class="btn or" href="#stock" data-closefav>Ver coches</a></div>`;
+  $("favf").hidden=!L.length;$("favcmp").disabled=L.length<2;$("favcmp").style.opacity=L.length<2?.5:1;$("favcmp").title=L.length<2?"Guarda al menos 2 para comparar":"";if(!$("favdlg").open)$("favdlg").showModal()}
+document.addEventListener("click",e=>{const u=e.target.closest("[data-unfav]");if(u){const id=u.dataset.unfav;doFav(id);if(MAIL.favs&&MAIL.correo)enviar({tipo:"favorito quitado",correo:MAIL.correo,coche:cocheTxt(by(id)),detalles:"Favoritos: "+st.fav.join(", "),acepta_avisos:"sí"});favPanel()}if(e.target.closest("[data-closefav]"))$("favdlg").close()});
+$("favcmp").onclick=()=>{st.cmp=st.fav.slice(0,3);document.querySelectorAll("[data-cmp]").forEach(x=>x.checked=st.cmp.includes(x.dataset.cmp));trayUI();$("favdlg").close();$("cmpgo").click()};
+$("favsh").onclick=()=>{$("favdlg").close();shareOpen(st.fav)};
 
 /* privacidad */
 $("privtxt").innerHTML=`<a class="back" href="#inicio">${IC.back} Volver</a><h1>Política de <b>privacidad</b></h1>
