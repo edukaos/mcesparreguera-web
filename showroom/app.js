@@ -62,7 +62,7 @@ const loop=()=>{clearInterval(ht);if(!reduce&&HERO.length>1)ht=setInterval(()=>g
 $("dots").onclick=e=>{const b=e.target.closest("button");if(b){goSlide(+b.dataset.i);loop()}};
 goSlide(0);loop();
 $("capt").onclick=()=>{if(HERO[hi])location.hash="coche-"+HERO[hi].id};$("capt").style.cursor="pointer";
-$("tick").innerHTML=Array(2).fill([`${C.length} coches en stock`,"Gíralos en 360°","Nos encargamos del cambio de nombre","Garantía según condiciones de venta","Reserva tu prueba por WhatsApp",`${CFG.dir} · Esparreguera`].map(t=>`<span>${esc(t)}</span>`).join("")).join("");
+$("tick").innerHTML=Array(2).fill([`${C.length} coches en stock`,"Todas las fotos, de cerca","Nos encargamos del cambio de nombre","Garantía según condiciones de venta","Reserva tu prueba por WhatsApp",`${CFG.dir} · Esparreguera`].map(t=>`<span>${esc(t)}</span>`).join("")).join("");
 $("tipos").innerHTML=TIPOS.map(t=>`<button type="button" class="chip" aria-pressed="${t===st.tipo}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
 $("tipos").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.tipo=b.dataset.t;[...$("tipos").children].forEach(x=>x.setAttribute("aria-pressed",x===b));renderStock()};
 Object.assign($("pmax"),{min:PMIN,max:PMAX,value:PMAX});
@@ -85,7 +85,7 @@ function flow(el,srcs,label,o={}){
   el.innerHTML=`<div class="cfx"><div class="stg" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Fotos de ${esc(label)}. Arrastra o usa las flechas.">
    <div class="rg">${srcs.map((s,i)=>`<div class="cc"><img ${pic(s,1024,"(max-width:560px) 80vw, (max-width:900px) 64vw, 50vw")} alt="${i?"":esc(label)}" draggable="false" ${i>2?'loading="lazy"':""}><div class="sd"></div></div>`).join("")}</div>
    <div class="hnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.8L8 14.5"/></svg>Arrastra o toca para ampliar</div><button class="arr l" data-d="-1" aria-label="Foto anterior">${AL}</button><button class="arr r" data-d="1" aria-label="Foto siguiente">${AR}</button></div>
-   <div class="cbar"><div class="dts">${srcs.map(()=>"<i></i>").join("")}</div><span class="cnt" aria-live="polite"></span></div>
+   <div class="cbar"><div class="dts" ${N>10?"hidden":""}>${srcs.map(()=>"<i></i>").join("")}</div><span class="cnt" aria-live="polite"></span></div>
    ${o.thumbs?`<div class="thb">${srcs.map((s,i)=>`<button data-i="${i}" aria-label="Foto ${i+1}"><img src="${purl(s,320)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>`;
   const root=el.firstElementChild,stg=root.querySelector(".stg"),cards=[...root.querySelectorAll(".cc")],dts=[...root.querySelectorAll(".dts i")],cnt=root.querySelector(".cnt"),hnd=root.querySelector(".hnd"),th=[...root.querySelectorAll(".thb button")];
   let pos=0,vel=0,target=null,drag=null,raf=0,W=600,cw=360,auto=o.auto&&!reduce,at=0,last=0,cur=-1;
@@ -131,7 +131,7 @@ const card=c=>{const f=st.fav.includes(c.id),k=st.cmp.includes(c.id);
   return `<article class="card">
   <div class="ph"><img ${pic(c.ph[0],640,sz)} alt="${esc(name(c))}" loading="lazy">${c.ph[1]?`<img ${pic(c.ph[1],640,sz)} alt="" loading="lazy">`:""}
   ${badge}
-  ${c.g.length>=5?'<span class="v3d">360°</span>':""}</div>
+  </div>
   <button class="fav" data-fav="${c.id}" aria-pressed="${f}" aria-label="Guardar ${esc(name(c))} en favoritos">${IC.heart}</button>
   <div class="bd"><h3><a href="#coche-${c.id}">${esc(name(c))}</a></h3>
   <div class="specs">${[c.y,kmf(c.km),c.f,c.t].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>
@@ -151,9 +151,9 @@ function renderStock(){
   const L=base.filter(c=>!st.onlyfav||st.fav.includes(c.id)).sort((a,b)=>resv(a,b)||sorters[st.sort](a,b));
   $("fgo").textContent=`Ver ${base.length} ${base.length===1?"coche":"coches"}`;
   setTimeout(fillRows);$("count").innerHTML=st.onlyfav?`<em>${L.length}</em> ${L.length===1?"favorito":"favoritos"}`:`<em>${L.length}</em> ${L.length===1?"coche":"coches"} para ti`;
-  $("cards").innerHTML=L.length?L.map(card).join(""):st.onlyfav?`<div class="empty"><h3>Aún no tienes favoritos${base.length<C.length?" con estos filtros":""}</h3><p class="mut">Toca el corazón de cualquier coche para guardarlo aquí.</p><button class="btn or" type="button" id="offfav">Ver todos los coches</button></div>`:`<div class="empty"><h3>Ahora mismo no hay ninguno así</h3><p class="mut">Amplía el presupuesto o escríbenos: te avisamos cuando entre uno.</p><a class="btn wa" href="${wa("Hola, busco un coche "+(st.tipo!=="Todos"?st.tipo.toLowerCase()+" ":"")+(st.pmax<PMAX?"de hasta "+eu(st.pmax):"")+". ¿Me avisáis si entra alguno?")}">Avísame por WhatsApp</a></div>`;
+  $("cards").innerHTML=L.length?L.map(card).join("")+(L.length>6?`<button class="btn more6" id="more6">Ver los ${L.length} coches</button>`:""):st.onlyfav?`<div class="empty"><h3>Aún no tienes favoritos${base.length<C.length?" con estos filtros":""}</h3><p class="mut">Toca el corazón de cualquier coche para guardarlo aquí.</p><button class="btn or" type="button" id="offfav">Ver todos los coches</button></div>`:`<div class="empty"><h3>Ahora mismo no hay ninguno así</h3><p class="mut">Amplía el presupuesto o escríbenos: te avisamos cuando entre uno.</p><a class="btn wa" href="${wa("Hola, busco un coche "+(st.tipo!=="Todos"?st.tipo.toLowerCase()+" ":"")+(st.pmax<PMAX?"de hasta "+eu(st.pmax):"")+". ¿Me avisáis si entra alguno?")}">Avísame por WhatsApp</a></div>`;
 }
-$("ffuel").innerHTML=`<option value="">Combustible: todos</option>`+[...new Set(C.map(c=>c.f).filter(Boolean))].sort().map(f=>`<option>${esc(f)}</option>`).join("");
+$("ffuel").innerHTML=`<option value="">Combustible</option>`+[...new Set(C.map(c=>c.f).filter(Boolean))].sort().map(f=>`<option>${esc(f)}</option>`).join("");
 $("fq").oninput=e=>{st.fq=e.target.value;renderStock()};
 $("ffuel").onchange=e=>{st.ff=e.target.value;renderStock()};$("fyear").onchange=e=>{st.fy=+e.target.value;renderStock()};$("fkm").onchange=e=>{st.fk=+e.target.value;renderStock()};
 $("actf").onclick=e=>{const b=e.target.closest("[data-clr]");if(!b)return;const k=b.dataset.clr,all=k==="all";
@@ -312,6 +312,7 @@ function renderFit(){
 $("fitmore").onclick=()=>{FITALL=!FITALL;renderFit();if(!FITALL)$("cabe").scrollIntoView({behavior:"smooth"})};
 $("fitc").onclick=e=>{const b=e.target.closest("[data-it]");if(!b)return;const k=b.dataset.it;FITSEL=FITSEL.includes(k)?FITSEL.filter(x=>x!==k):[...FITSEL,k];renderFit()};
 if(FITC.length)$("cabe").hidden=false;
+else{const a=document.querySelector('footer a[href="#cabe"]');if(a){if(a.nextElementSibling?.tagName==="BR")a.nextElementSibling.remove();a.remove()}}
 
 /* ficha */
 const DAYS=["dom","lun","mar","mié","jue","vie","sáb"];
@@ -333,7 +334,7 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
   <aside class="side">
     <div><div class="mut">${esc(c.v)}</div><h1>${esc(name(c))}</h1>${c.est==="reservado"?'<span class="badge r" style="position:static;display:inline-block;margin-top:10px">Reservado</span>':""}</div>
     <div class="price">${eu(c.p)}</div>
-    <div class="kv">${kv.map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
+    <div class="kv">${kv.map((x,i)=>`<div style="grid-column:span ${kvSpan(kv.length,i)}"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
     <ul class="ok"><li>${IC.check}Nos encargamos del cambio de nombre</li><li>${IC.check}Garantía según condiciones de venta</li><li>${IC.check}Transporte a casa: se presupuesta aparte</li></ul>
     <div class="acts">
       <button class="vidc" data-video="${c.id}"><span class="vbg" style="background-image:url(&quot;${purl(c.ph[c.ph.length>2?2:c.ph.length>1?1:0],640)}&quot;)"></span><span class="vplay">${IC.play}</span><span class="vt"><b>Enséñamelo en vídeo</b><small>Te lo grabamos o lo vemos juntos por videollamada</small></span><span class="vgo">›</span></button>
@@ -363,9 +364,12 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
   initExtras(c);
 }
 
+/* datos de la ficha en filas completas (4 + 3, 4 + 4, 3 + 2…): nada suelto */
+const kvSpan=(n,i)=>{const R=Math.ceil(n/4),b=Math.floor(n/R),x=n%R;let k=0;for(let r=0;r<R;r++){const sz=b+(r<x?1:0);if(i<k+sz)return 12/sz;k+=sz}return 12};
+
 /* descripción, equipamiento y comentarios de la hoja */
-const textos=c=>`${c.desc?`<p class="mut" style="margin:26px 0 0;white-space:pre-line">${esc(c.desc)}</p>`:""}
-    ${c.eq.length?`<details class="eqd"${c.eq.length<=12?" open":""}><summary><span><b>Equipamiento</b><small>${c.eq.length} ${c.eq.length===1?"extra":"extras"} destacados</small></span><span class="chev" aria-hidden="true"></span></summary><ul class="eql">${c.eq.map(e=>`<li>${IC.check}${esc(e)}</li>`).join("")}</ul></details>`:""}
+const textos=c=>`${c.desc?`<p class="mut desc" style="margin:26px 0 0;white-space:pre-line">${esc(c.desc)}</p>`:""}
+    ${c.eq.length?`<details class="eqd"${c.eq.length<=12||matchMedia("(min-width:901px)").matches?" open":""}><summary><span><b>Equipamiento</b><small>${c.eq.length} ${c.eq.length===1?"extra":"extras"} destacados</small></span><span class="chev" aria-hidden="true"></span></summary><ul class="eql">${c.eq.map(e=>`<li>${IC.check}${esc(e)}</li>`).join("")}</ul></details>`:""}
     ${c.com?`<details class="eqd"><summary><span><b>Comentarios del vendedor</b><small>Lo que te contaríamos en persona</small></span><span class="chev" aria-hidden="true"></span></summary><p class="eqc">${esc(c.com)}</p></details>`:""}`;
 
 /* reserva de visita: calendario con los días y horas de config */
@@ -568,6 +572,22 @@ function route(){const h=location.hash.slice(1)||"inicio";
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
 }
 /* al abrir la reserva, la página baja hasta el calendario sin que lo tape la cabecera */
+/* temas: claro / oscuro (por defecto oscuro) */
+{const H=document.documentElement,K="mcTema",get=()=>{try{return localStorage.getItem(K)||"dark"}catch(e){return "dark"}};
+ const apply=()=>{const t=get();H.dataset.theme=t;$("thm").setAttribute("aria-label",t==="light"?"Cambiar a modo oscuro":"Cambiar a modo claro")};
+ $("thm").onclick=()=>{try{localStorage.setItem(K,get()==="light"?"dark":"light")}catch(e){}apply()};
+ apply();}
+
+/* móvil: menú inferior tipo app */
+{const T=[...document.querySelectorAll("#tabs a")];
+ $("tabfav").onclick=e=>{e.preventDefault();favPanel()};
+ const setOn=k=>T.forEach(a=>a.classList.toggle("on",a.dataset.t===k));
+ const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setOn(en.target.id)})},{rootMargin:"-45% 0px -50% 0px"});
+ ["stock","test","visita"].forEach(id=>$(id)&&io.observe($(id)));
+ $("inicio")&&new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setOn("")})},{rootMargin:"-45% 0px -50% 0px"}).observe($("inicio"));
+ const fc=()=>{const n=st.fav.length,b=$("tabfc");b.hidden=!n;b.textContent=n};fc();setInterval(fc,800);
+ document.addEventListener("click",e=>{if(e.target.id==="more6"){$("cards").classList.add("all")}});
+}
 document.addEventListener("toggle",e=>{const d=e.target;if(d.id==="bookd"&&d.open){setTimeout(()=>{const hb=document.querySelector("header");const off=(hb?hb.offsetHeight:0)+14;const y=d.getBoundingClientRect().top+scrollY-off;scrollTo({top:y,behavior:reduce?"auto":"smooth"})},60)}},true);
 addEventListener("hashchange",route);
 renderStock();renderQ();renderFit();favUI();trayUI();route();

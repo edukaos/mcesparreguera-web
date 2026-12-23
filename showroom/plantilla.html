@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{NOMBRE}} · Coches de ocasión en Esparreguera</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Coches de ocasión revisados en Esparreguera (Barcelona). Gíralos en 360°, compáralos y reserva tu visita.">
+<meta name="description" content="Coches de ocasión revisados en Esparreguera (Barcelona). Mira todas sus fotos, compáralos y reserva tu visita.">
 <meta name="theme-color" content="#0a0f13">
 <link rel="icon" href="img/favicon-48.png" type="image/png">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>{{CSS}}</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("mcTema")||"dark"}catch(e){}</script>
 </head>
 <body>
 <header id="hd">
@@ -18,18 +19,26 @@
     <a href="#stock" class="hide">Coches</a>
     <a href="#test" class="hide">Ayúdame a elegir</a>
     <a href="#visita" class="hide">Visítanos</a>
+    <button class="thm" id="thm" type="button" aria-label="Cambiar a modo claro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <a href="tel:+34{{TEL}}" class="ntel" aria-label="Llamar"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
     <a href="https://wa.me/{{WA}}" class="nwa" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg><span>WhatsApp</span></a>
     <a href="#" class="favn" id="favnav" aria-label="Mis favoritos"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg><span id="favc" hidden>0</span></a>
   </nav>
 </header>
 
+<nav class="tabs" id="tabs" aria-label="Menú">
+  <a href="#stock" data-t="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19 7l2 6v5h-2.5M5.5 18H3v-5h18"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></svg><span>Coches</span></a>
+  <a href="#test" data-t="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.1"/></svg><span>Ayúdame</span></a>
+  <a href="#" data-t="fav" id="tabfav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7A5.2 5.2 0 0 1 12 6.2a5.2 5.2 0 0 1 9.2 5.1C19 15.6 12 20 12 20z"/></svg><span>Favoritos</span><b id="tabfc" hidden>0</b></a>
+  <a href="#visita" data-t="visita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11.5A7 7 0 0 0 5 9.5C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Visítanos</span></a>
+</nav>
 <main id="vInicio">
   <section class="hero" id="inicio">
     <div id="slides"></div><div class="capt" id="capt"></div><div class="lb t"></div><div class="lb b"></div>
     <div class="in">
       <div class="dots" id="dots"></div>
       <h1>Coches revisados, <b>vistos por todos lados</b></h1>
-      <p class="lead">Gíralos en 360°, compáralos y reserva tu visita en Esparreguera en un minuto. Nos encargamos del cambio de nombre.</p>
+      <p class="lead">Mira todas sus fotos, compáralos y reserva tu visita en Esparreguera en un minuto. Nos encargamos del cambio de nombre.</p>
       <form class="finder" id="finder">
         <div>
           <label for="pmax">Presupuesto máximo <output id="pout"></output></label>
@@ -61,10 +70,10 @@
         </div>
       </div>
       <div class="filt" id="filt">
-        <label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="fq" placeholder="Busca marca o modelo: León, Mercedes…" aria-label="Buscar marca o modelo"></label>
-        <select id="ffuel" aria-label="Combustible"><option value="">Combustible: todos</option><option>Gasolina</option><option>Diésel</option><option>GLP</option></select>
-        <select id="fyear" aria-label="Año"><option value="0">Año: cualquiera</option><option value="2020">Desde 2020</option><option value="2015">Desde 2015</option><option value="2010">Desde 2010</option></select>
-        <select id="fkm" aria-label="Kilómetros"><option value="0">Km: cualquiera</option><option value="100000">Hasta 100.000 km</option><option value="150000">Hasta 150.000 km</option><option value="200000">Hasta 200.000 km</option></select>
+        <label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="fq" placeholder="Busca marca o modelo" aria-label="Buscar marca o modelo"></label>
+        <select id="ffuel" aria-label="Combustible"><option value="">Combustible</option><option>Gasolina</option><option>Diésel</option><option>GLP</option></select>
+        <select id="fyear" aria-label="Año"><option value="0">Año</option><option value="2020">Desde 2020</option><option value="2015">Desde 2015</option><option value="2010">Desde 2010</option></select>
+        <select id="fkm" aria-label="Kilómetros"><option value="0">Kilómetros</option><option value="100000">Hasta 100.000 km</option><option value="150000">Hasta 150.000 km</option><option value="200000">Hasta 200.000 km</option></select>
         <button class="chip" id="onlyfav" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg>Solo favoritos</button>
       </div>
       <div class="actf" id="actf"></div>
@@ -75,8 +84,8 @@
   <section class="band show" id="giro" hidden>
     <div class="wrap grid">
       <div>
-        <h2>Gira el coche <b>con el dedo</b></h2>
-        <p style="opacity:.85">Arrastra a los lados para darle la vuelta, o déjalo girar solo.</p>
+        <h2>Míralo <b>por todos lados</b></h2>
+        <p style="opacity:.85">Desliza las fotos con el dedo o toca una para verla en grande.</p>
         <div class="sc-car" style="margin:22px 0 18px"><b id="scName"></b><span id="scPrice"></span></div>
         <div class="row2" id="g360cars" style="flex:none"></div>
       </div>
@@ -195,7 +204,7 @@
   <div class="dh"><h3>Tus <b>favoritos</b></h3><button type="button" class="x" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mb"><div id="favl" class="favl"></div><div class="row2" id="favf"><button class="btn ghost" id="favsh" style="flex:1">Compartir</button><button class="btn or" id="favcmp" style="flex:1">Comparar</button></div></div>
 </dialog>
-<a class="fwa" href="https://wa.me/{{WA}}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg></a>
+<a class="fwa" hidden href="https://wa.me/{{WA}}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg></a>
 <dialog id="dlg">
   <div class="dh"><h3>Comparar coches</h3><button class="x" id="dlgx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="scroll" id="cmpt"></div>
