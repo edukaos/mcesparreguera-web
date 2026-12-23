@@ -358,7 +358,7 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
   ${sims.length?`<h2 style="margin:64px 0 20px;font-size:clamp(26px,3vw,36px)">Parecidos de precio</h2>
   <div class="sim">${sims.map(card).join("")}</div>`:""}
   </div></section>
-  <div class="mbar"><span class="price">${eu(c.p)}</span><a class="btn wa" href="${wa("Hola, me interesa el "+name(c)+(c.y?" de "+c.y:"")+" ("+eu(c.p)+"). ¿Sigue disponible?")}">${IC.wa} WhatsApp</a></div>`;
+  <div class="mbar"><span class="mpi"><small>${esc(name(c))}</small><span class="price">${eu(c.p)}</span></span><button class="mfav" data-fav="${c.id}" aria-pressed="${st.fav.includes(c.id)}" aria-label="Guardar en favoritos">${IC.heart}</button><a class="btn wa" href="${wa("Hola, me interesa el "+name(c)+(c.y?" de "+c.y:"")+" ("+eu(c.p)+"). ¿Sigue disponible?")}">${IC.wa} WhatsApp</a></div>`;
   agenda(c);
   stopF=flow($("fv"),fotos,name(c));
   initExtras(c);
@@ -572,6 +572,9 @@ function route(){const h=location.hash.slice(1)||"inicio";
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
 }
 /* al abrir la reserva, la página baja hasta el calendario sin que lo tape la cabecera */
+/* altura de la cabecera (la barra del coche va justo debajo en el móvil) */
+{const hh=()=>{const h=document.querySelector("header");h&&document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};hh();addEventListener("resize",hh);addEventListener("hashchange",()=>setTimeout(hh,50))}
+
 /* temas: claro / oscuro (por defecto oscuro) */
 {const H=document.documentElement,K="mcTema",get=()=>{try{return localStorage.getItem(K)||"dark"}catch(e){return "dark"}};
  const apply=()=>{const t=get();H.dataset.theme=t;$("thm").setAttribute("aria-label",t==="light"?"Cambiar a modo oscuro":"Cambiar a modo claro")};

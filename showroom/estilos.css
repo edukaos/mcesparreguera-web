@@ -1010,6 +1010,25 @@ header.solid{background:var(--hdr)}
 @media(max-width:900px){.tabs::after,.mbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
 .tabs{background:var(--tab)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-theme=dark] .tabs{background:var(--bg)!important}.mbar{background:var(--bg)}}
+/* v24 prueba: barra del coche arriba + menú abajo en la ficha (móvil) */
+@media(max-width:760px){
+body.f .tabs{display:grid!important}
+body.f .mbar{top:var(--hh,68px);bottom:auto;padding:8px 16px;box-shadow:0 1px 0 var(--line),0 12px 24px -16px rgba(0,0,0,.6);background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:49}
+body.f .mbar::after{display:none}
+body.f #vFicha{padding-top:64px}
+body.f main,body.f #vFicha{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.f footer{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.f .tray{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.mbar .mpi{display:grid;line-height:1.1;margin-right:auto;min-width:0}
+.mbar .mpi small{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.mbar .price{font-size:22px;margin:0}
+.mbar .btn.wa{padding:11px 16px;font-size:16px}
+.mfav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:transparent;color:var(--ink);flex:none}
+.mfav svg{width:22px;height:22px}
+.mfav[aria-pressed=true]{color:#ff5a7a;border-color:#ff5a7a}.mfav[aria-pressed=true] svg{fill:currentColor}
+}
+@media(min-width:761px){.mbar .mpi small,.mfav{display:none}}
+@media(max-width:760px){body.f .palx{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}}
 
 /* añadidos de la versión funcional */
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
