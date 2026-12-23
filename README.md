@@ -74,3 +74,27 @@ La misma web se genera dos veces en cada publicación, desde la misma hoja y las
 Solo cambian el nombre, el logo, los iconos y el dominio (ver `MARCAS` en `config.mjs`). martocoches.com indica a Google
 que la principal es mcesparreguera.com (canonical) y no publica mapa del sitio, para que no compitan entre ellas.
 Probar en local: `MARCA=marto DIST=dist-marto SHEET_CSV_URL=data/coches.csv node build.mjs`.
+
+## Web «Showroom» (versión de prueba en mcesparreguera.com/nueva-web/)
+
+Tercera salida del mismo sistema, con el diseño nuevo (oscuro, giro 360°, test, comparador, favoritos, avisos, reserva de visita…).
+La genera `VARIANTE=showroom node build.mjs` con `showroom/` (plantilla, estilos, script y ajustes) y la sube el workflow
+`showroom.yml` a la subcarpeta `nueva-web` de `SFTP_CARPETA`. Lleva `noindex` y no está enlazada. No cambia nada de las otras dos webs.
+
+Columnas opcionales de la hoja (si están vacías, esa parte no sale):
+
+| Columna | Ejemplo | Para qué |
+| --- | --- | --- |
+| giro | `2 3 4 5 6 7 1` o `no` | Fotos de la vuelta 360°, en orden (número del nombre del archivo). Vacío = vuelta estándar o la de `showroom/ajustes.mjs`. |
+| maletero | `380` o `380 / 1210` | Litros (y con asientos abatidos) para «¿Cabe lo mío?». |
+| historial | `2019 ITV favorable · 2021 Revisión: 60.000 km` | Línea de tiempo de la ficha. |
+| uso | `ciudad, familia` | Afinar el test (ciudad, familia, trabajo, escapadas, gusto). Vacío = se deduce. |
+| consumo, etiqueta | (las de siempre) | Coste al mes y etiqueta DGT / ZBE. |
+
+Mapa de daños: subcarpeta `daños` dentro de la carpeta del coche en Drive; cada foto con la zona en el nombre,
+p. ej. `puerta delantera izquierda - roce 2 cm.jpg` o `paragolpes trasero.jpg`.
+
+Correos (favoritos, avisos, novedades): se guardan en la pestaña «Clientes web» de la hoja con `tools/clientes-web.gs`
+(mismo proyecto de Apps Script que `hoja-privada.gs`, nueva versión de la misma implementación).
+
+Probar en local: `VARIANTE=showroom DIST=dist-showroom SHEET_CSV_URL=data/coches.csv node build.mjs`.
