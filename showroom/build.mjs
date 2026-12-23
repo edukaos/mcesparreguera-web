@@ -121,7 +121,7 @@ export async function buildShowroom({ cars, cfg, DIST, driveFolder, localizePhot
       id: c.id, m: c.marca, mo: c.modelo, v: c.version, y: c.year, km: c.km, f: c.combustible || "", t: c.cambio || "",
       cv: c.cv, c: c.carroceria ? c.carroceria[0].toUpperCase() + c.carroceria.slice(1) : "",
       e: ETIQUETAS[sinAcentos(c.etiqueta).toUpperCase()] || "", p: c.precio, est: c.estado, dest: c.destacado,
-      ord: cars.length - i, ph, g: g.length >= ajustes.giroMinimo ? g : [],
+      ord: cars.length - i, ph, p1: Math.max(0, nums.indexOf(1)) < ph.length ? Math.max(0, nums.indexOf(1)) : 0, g: g.length >= ajustes.giroMinimo ? g : [],
       cons, consT: c.consumo || "", l, L, hist: historial(f.historial), dmg: c.danos,
       tags: usos(c, f.uso), desc: c.descripcion, eq: String(c.equipamiento || "").split(/\s*[,\n;]\s*/).filter(Boolean), com: c.comentarios,
     };

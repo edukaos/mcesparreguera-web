@@ -859,6 +859,23 @@ nav.top{align-items:center}
 @media(max-width:700px){#lbx .lba{top:auto;bottom:10px;transform:none}#lbx .lbi{padding:12px 8px 70px}}
 @media(max-width:560px){.cfx .stg .arr{width:34px;height:34px}.cfx .stg .arr svg{width:16px;height:16px}.cfx .stg .arr.l{left:4px}.cfx .stg .arr.r{right:4px}.cfx .hnd{font-size:14px;padding:6px 12px}}
 
+/* ficha: coche de fondo, apagado */
+#vFicha{position:relative;isolation:isolate}
+.fbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.fbg img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;filter:saturate(.8);transform:scale(1.04);animation:fbz 30s ease-in-out infinite alternate}
+.fbg img.on{opacity:1}
+.fbg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 20%,rgba(10,15,19,.62),rgba(10,15,19,.86) 60%,rgba(10,15,19,.95)),linear-gradient(180deg,rgba(10,15,19,.5),rgba(10,15,19,.2) 30%,rgba(10,15,19,.9))}
+@keyframes fbz{to{transform:scale(1.12) translateX(-1.5%)}}
+.band.ficha{background:transparent}
+@media(prefers-reduced-motion:reduce){.fbg img{animation:none;transition:none}}
+
+.fbg{position:absolute;inset:0 0 auto 0;height:clamp(520px,92vh,860px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+@media(max-width:700px){.fbg{height:560px}}
+.fbg::after{background:radial-gradient(120% 90% at 50% 25%,rgba(10,15,19,.42),rgba(10,15,19,.7) 65%,rgba(10,15,19,.88)),linear-gradient(180deg,rgba(10,15,19,.45),rgba(10,15,19,0) 25%,rgba(10,15,19,.75))}
+.fbg img{filter:saturate(.9)}
+.fbg img{animation:none;transform:none;inset:0;width:100%;height:100%;transition:none}
+.fbg::after{background:radial-gradient(120% 90% at 50% 25%,rgba(10,15,19,.6),rgba(10,15,19,.82) 65%,rgba(10,15,19,.94)),linear-gradient(180deg,rgba(10,15,19,.55),rgba(10,15,19,.1) 25%,rgba(10,15,19,.85))}
+
 /* añadidos de la versión funcional */
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
 .badge.r{background:#5d6e7b}

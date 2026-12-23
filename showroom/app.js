@@ -324,7 +324,7 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
   const fotos=c.ph.length?[...vuelta,...c.ph.filter(f=>!vuelta.includes(f))]:[null];
   const sims=C.filter(x=>x.id!==c.id).sort((a,b)=>Math.abs(a.p-c.p)-Math.abs(b.p-c.p)).slice(0,4);
   const kv=[["Año",c.y],["Kilómetros",c.km==null?"Consultar":th(c.km)],["Potencia",c.cv?c.cv+" cv":null],["Combustible",c.f],["Cambio",c.t],["Etiqueta",c.e||"Consultar"],["Carrocería",c.c],["Consumo",c.consT]].filter(x=>x[1]!=null&&x[1]!=="");
-  $("vFicha").innerHTML=`<section class="band ficha"><div class="wrap">
+  $("vFicha").innerHTML=`${c.ph.length?`<div class="fbg" aria-hidden="true"><img ${pic(c.ph[c.p1||0],1600,"100vw")} alt="" class="on"></div>`:""}<section class="band ficha"><div class="wrap">
   <a class="back" href="#stock">${IC.back} Todos los coches</a>
   <div class="fg"><div>
     <div id="fv"></div>
