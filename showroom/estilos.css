@@ -1007,6 +1007,9 @@ header.solid{background:var(--hdr)}
 :root[data-theme=light] header.solid .logo .ll{display:block!important}:root[data-theme=light] header.solid .logo .ld{display:none!important}
 :root[data-theme=light] .ti{background:#fff;border:1.5px solid var(--line2);box-shadow:0 0 0 8px var(--bg),0 14px 30px -16px rgba(13,86,165,.55)}
 :root[data-theme=light] .ti .ic svg{color:var(--ice);stroke:currentColor}
+@media(max-width:900px){.tabs::after,.mbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
+.tabs{background:var(--tab)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=dark] .tabs{background:var(--bg)!important}.mbar{background:var(--bg)}}
 
 /* añadidos de la versión funcional */
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
