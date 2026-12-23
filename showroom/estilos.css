@@ -996,6 +996,18 @@ header.solid{background:var(--hdr)}
 .palx .pt{display:none;width:34px;height:34px;padding:0;border:0;color:var(--ink)}.palx .pt svg{width:22px;height:22px}
 @media(max-width:760px){.palx{padding:4px}.palx .pt{display:grid}.palx:not(.open) button[data-p]{display:none}.palx .tip{display:none}}
 
+/* variantes claras */
+:root[data-theme=light]{--bg:#eceef1;--soft:#ffffff;--card:#ffffff;--deep:#e3e6ea;--deep2:#e7e9ed;--line:#d9dde3;--line2:#c9cfd7;--ink:#1a232b;--mut:#5d6873;--ice:#0d56a5}
+:root[data-theme=light][data-lpal=blanco]{--bg:#ffffff;--soft:#f6f8fa;--card:#ffffff;--deep:#f4f6f9;--deep2:#f7f9fb;--line:#e5e9ee;--line2:#d5dce4;--ink:#111b24;--mut:#5b6774;--ice:#0d56a5;--hdr:rgba(255,255,255,.92)}
+:root[data-theme=light][data-lpal=celeste]{--bg:#eef5fc;--soft:#ffffff;--card:#ffffff;--deep:#e2eefa;--deep2:#e7f1fb;--line:#d3e2f2;--line2:#bfd4ea;--ink:#0f2236;--mut:#52677c;--ice:#0d56a5;--sun:#8a5d00;--hdr:rgba(244,249,254,.92);--tab:rgba(244,249,254,.95)}
+:root[data-theme=light][data-lpal=blanco] :is(.kv div,.eqd,.card,.xcard,.bookd,.uc,.fcard){border:1px solid var(--line)}
+.palx .sep{width:1px;height:22px;background:var(--hl3);margin:0 2px}
+@media(max-width:760px){.palx:not(.open) .sep{display:none}}
+:root[data-theme=light] .ticker{color:#fff}
+:root[data-theme=light] header.solid .logo .ll{display:block!important}:root[data-theme=light] header.solid .logo .ld{display:none!important}
+:root[data-theme=light] .ti{background:#fff;border:1.5px solid var(--line2);box-shadow:0 0 0 8px var(--bg),0 14px 30px -16px rgba(13,86,165,.55)}
+:root[data-theme=light] .ti .ic svg{color:var(--ice);stroke:currentColor}
+
 /* añadidos de la versión funcional */
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
 .badge.r{background:#5d6e7b}
@@ -1012,3 +1024,5 @@ header.solid{background:var(--hdr)}
 @media(max-width:420px){.kv div{grid-column:span 6!important}.kv div:last-child:nth-child(odd){grid-column:span 12!important}}
 .box.cost{align-self:start}
 .ctypes .chip:first-child{grid-column:1/-1}
+/* modo claro elegido por Edu (23-12): celeste suave */
+:root[data-theme=light]{--bg:#eef5fc;--soft:#ffffff;--card:#ffffff;--deep:#e2eefa;--deep2:#e7f1fb;--line:#d3e2f2;--line2:#bfd4ea;--ink:#0f2236;--mut:#52677c;--ice:#0d56a5;--sun:#8a5d00;--acc:#0d56a5;--sky:#2a72c4;--hdr:rgba(244,249,254,.92);--tab:rgba(244,249,254,.95)}
