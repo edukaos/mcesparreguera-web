@@ -1029,6 +1029,17 @@ body.f .tray{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
 @media(min-width:761px){.mbar .mpi small,.mfav{display:none}}
 @media(max-width:760px){body.f .palx{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}}
+/* v25: menú inferior 5px más abajo y barra del coche más fina */
+@media(max-width:760px){
+.tabs{padding:7px 10px calc(3px + env(safe-area-inset-bottom,0px))!important}
+body.f .mbar{padding:5px 16px;gap:8px}
+body.f #vFicha{padding-top:52px}
+.mbar .mpi small{font-size:12px}
+.mbar .price{font-size:19px}
+.mbar .btn.wa{padding:8px 14px;font-size:15px;min-height:0}
+.mbar .btn.wa svg{width:18px;height:18px}
+.mfav{width:38px;height:38px}.mfav svg{width:19px;height:19px}
+}
 
 /* añadidos de la versión funcional */
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
