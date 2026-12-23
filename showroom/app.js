@@ -69,45 +69,56 @@ Object.assign($("pmax"),{min:PMIN,max:PMAX,value:PMAX});
 $("pmax").oninput=e=>{st.pmax=+e.target.value;renderStock()};
 $("finder").onsubmit=e=>{e.preventDefault();if(st.onlyfav)setOnlyFav(false);$("stock").scrollIntoView()};
 
-/* visor 360: fundido entre las fotos de la vuelta */
-function viewer(el,frames,label,opts={}){
-  const n=frames.length;
-  el.innerHTML=`<div class="v360" tabindex="0" role="img" aria-label="Vista 360 de ${esc(label)}. Usa las flechas para girar.">
-  ${frames.map((im,i)=>`<img class="sh" ${pic(im,1024,"(max-width:900px) 100vw, 60vw")} alt="" ${i>1?'loading="lazy"':""} draggable="false">`).join("")}
-  <span class="deg">360°</span>
-  <svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="rgba(20,30,38,.74)"/><circle cx="26" cy="26" r="14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3"/><circle class="dot" cx="26" cy="12" r="4" fill="#7db6f0"/></svg>
-  <div class="coach"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="ar l" d="M22 30 l-12 8 l12 8" /><path class="ar r" d="M98 30 l12 8 l-12 8"/><g class="hand"><path d="M54 20 q0-6 6-6 q6 0 6 6 v16 l2-1 q6-2 7 4 l1 2 q6-1 7 5 v8 q0 14-14 16 h-8 q-8 0-12-7 l-8-13 q-3-5 2-7 q4-2 7 2 l4 5 z" fill="#fff" stroke="#0a0f13" stroke-width="2.5" stroke-linejoin="round"/></g></svg><span>Arrastra para girar el coche</span></div>
-  <div class="ctrl"><button class="pp" aria-label="Pausar giro">${IC.pause}</button></div></div>`;
-  const v=el.firstElementChild,imgs=[...v.querySelectorAll("img.sh")],dot=v.querySelector(".dot"),pp=v.querySelector(".pp"),hint=v.querySelector(".coach");
-  let pos=0,auto=!reduce&&opts.auto!==false,drag=null,last=0,raf,prev=0,vel=0,target=null,hold=0,ease=null;
-  const draw=()=>{const p=((pos%n)+n)%n;let i=Math.floor(p),f=p-i;if(f>.999){i=(i+1)%n;f=0}const j=(i+1)%n;
-    imgs.forEach((im,k)=>{im.style.opacity=k===i?1:k===j?f:0;im.style.zIndex=k===j?2:1});
-    const a=p/n*Math.PI*2;dot.setAttribute("cx",26+14*Math.sin(a));dot.setAttribute("cy",26-14*Math.cos(a));};
-  const setAuto=a=>{auto=a;hold=0;ease=null;pp.innerHTML=a?IC.pause:IC.play;pp.setAttribute("aria-label",a?"Pausar giro":"Girar solo")};
-  const io=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+/* foto en grande */
+function lbx(srcs,i,label){let d=$("lbx");if(!d){d=document.createElement("dialog");d.id="lbx";d.setAttribute("aria-label","Foto ampliada");
+  d.innerHTML=`<div class="lbi"><img alt=""></div><button class="lbc" aria-label="Cerrar">✕</button><button class="lba l" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="lba r" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><span class="lbn"></span>`;document.body.appendChild(d);
+  d.addEventListener("click",e=>{if(e.target===d||e.target.classList.contains("lbi"))d.close()});d.querySelector(".lbc").onclick=()=>d.close();
+  d.addEventListener("keydown",e=>{if(e.key==="ArrowRight")d.go(1);if(e.key==="ArrowLeft")d.go(-1)});
+  d.querySelector(".lba.l").onclick=()=>d.go(-1);d.querySelector(".lba.r").onclick=()=>d.go(1);
+  let sx=null;d.addEventListener("pointerdown",e=>{sx=e.clientX});d.addEventListener("pointerup",e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)d.go(e.clientX<sx?1:-1);sx=null})}
+ const im=d.querySelector("img"),nn=d.querySelector(".lbn");
+ d.go=k=>{i=(i+k+srcs.length)%srcs.length;im.src=purl(srcs[i],1600);im.alt=label+", foto "+(i+1);nn.textContent=`${i+1} / ${srcs.length}`};
+ d.go(0);if(!d.open)d.showModal()}
+/* carrusel de fotos */
+function flow(el,srcs,label,o={}){
+  const N=srcs.length,AL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',AR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  el.innerHTML=`<div class="cfx"><div class="stg" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Fotos de ${esc(label)}. Arrastra o usa las flechas.">
+   <div class="rg">${srcs.map((s,i)=>`<div class="cc"><img ${pic(s,1024,"(max-width:560px) 80vw, (max-width:900px) 64vw, 50vw")} alt="${i?"":esc(label)}" draggable="false" ${i>2?'loading="lazy"':""}><div class="sd"></div></div>`).join("")}</div>
+   <div class="hnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.8L8 14.5"/></svg>Arrastra o toca para ampliar</div><button class="arr l" data-d="-1" aria-label="Foto anterior">${AL}</button><button class="arr r" data-d="1" aria-label="Foto siguiente">${AR}</button></div>
+   <div class="cbar"><div class="dts">${srcs.map(()=>"<i></i>").join("")}</div><span class="cnt" aria-live="polite"></span></div>
+   ${o.thumbs?`<div class="thb">${srcs.map((s,i)=>`<button data-i="${i}" aria-label="Foto ${i+1}"><img src="${purl(s,320)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>`;
+  const root=el.firstElementChild,stg=root.querySelector(".stg"),cards=[...root.querySelectorAll(".cc")],dts=[...root.querySelectorAll(".dts i")],cnt=root.querySelector(".cnt"),hnd=root.querySelector(".hnd"),th=[...root.querySelectorAll(".thb button")];
+  let pos=0,vel=0,target=null,drag=null,raf=0,W=600,cw=360,auto=o.auto&&!reduce,at=0,last=0,cur=-1;
+  const size=()=>{W=stg.clientWidth;cw=Math.round(W*(W<560?.76:W<900?.62:.56));const ch=Math.round(cw*9/16);
+    cards.forEach(c=>{c.style.width=cw+"px";c.style.height=ch+"px"});stg.style.height=Math.round(ch*1.1+14)+"px"};
+  const rel=i=>{let r=((i-pos)%N+N)%N;if(r>N/2)r-=N;return r};
+  const draw=()=>{cards.forEach((c,i)=>{const r=rel(i),a=Math.abs(r),sg=Math.sign(r),k=Math.min(a,1);
+      const x=sg*(k*cw*.62+Math.max(0,a-1)*cw*.24),z=-k*cw*.3-Math.max(0,a-1)*cw*.1,ry=-sg*k*46,sc=1.1-.1*k;
+      c.style.transform=`translate(-50%,-50%) translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale(${sc})`;
+      c.style.opacity=a>2.6?0:1;c.style.zIndex=100-Math.round(a*10);c.lastChild.style.opacity=Math.min(.6,a*.3)});
+    const n=((Math.round(pos)%N)+N)%N;if(n!==cur){cur=n;dts.forEach((d,i)=>d.classList.toggle("on",i===n));th.forEach((b,i)=>b.classList.toggle("on",i===n));cnt.textContent=`Foto ${n+1} de ${N}`;
+      const tb=th[n];if(tb&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollTo({left:tb.offsetLeft-tb.parentNode.clientWidth/2+42,behavior:"smooth"})}};
+  const stopAuto=()=>{auto=false;hnd.style.opacity=0};
   const tick=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
-    if(dt&&!drag){
-      if(target!==null){pos+=(target-pos)*Math.min(1,dt*9);if(Math.abs(target-pos)<.003){pos=target;target=null}}
-      else if(auto){
-        if(ease){ease.t+=dt/0.9;if(ease.t>=1){pos=ease.to;ease=null;hold=0}else pos=ease.from+io(ease.t)*(ease.to-ease.from)}
-        else{hold+=dt;if(hold>1.3){const from=Math.round(pos);ease={from,to:from+1,t:0}}}
-      }
-    }
-    if(dt){const inst=(pos-prev)/dt;vel+=(inst-vel)*Math.min(1,dt*12)}prev=pos;draw();raf=requestAnimationFrame(tick)};
-  raf=requestAnimationFrame(tick);setAuto(auto);
-  v.addEventListener("pointerdown",e=>{if(e.target.closest(".ctrl"))return;drag={x:e.clientX,p:pos};target=null;v.classList.add("drag");v.setPointerCapture(e.pointerId);hint.classList.add("off");setAuto(false)});
-  v.addEventListener("pointermove",e=>{if(!drag)return;pos=drag.p-(e.clientX-drag.x)/(v.clientWidth/(n*0.9))});
-  const up=()=>{if(!drag)return;drag=null;v.classList.remove("drag");const fl=Math.max(-2,Math.min(2,vel*0.18));target=Math.round(pos+fl)};
-  v.addEventListener("pointerup",up);v.addEventListener("pointercancel",up);
-  v.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();setAuto(false);target=Math.round(target??pos)+(e.key==="ArrowLeft"?-1:1)}});
-  pp.onclick=()=>setAuto(!auto);
-  draw();
-  return ()=>cancelAnimationFrame(raf);
+    if(!drag){if(target!==null){pos+=(target-pos)*Math.min(1,dt*10);if(Math.abs(target-pos)<.002){pos=target;target=null}}
+      else if(Math.abs(vel)>.004){pos+=vel;vel*=.9;if(Math.abs(vel)<.03){target=Math.round(pos+vel*3);vel=0}}
+      else if(auto){at+=dt;if(at>2.4){at=0;target=Math.round(pos)+1}}}
+    draw();raf=requestAnimationFrame(tick)};
+  const go=d=>{stopAuto();vel=0;target=Math.round(target??pos)+d};
+  stg.addEventListener("pointerdown",e=>{if(e.target.closest(".arr"))return;drag={sx:e.clientX,sy:e.clientY,x:e.clientX,p:pos,lx:e.clientX,t:performance.now()};target=null;vel=0;stg.setPointerCapture(e.pointerId);stg.classList.add("drag");stopAuto()});
+  stg.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now(),u=cw*.62;pos=drag.p-(e.clientX-drag.x)/u;vel=-(e.clientX-drag.lx)/u/Math.max(1,now-drag.t)*16;drag.lx=e.clientX;drag.t=now});
+  const up=e=>{if(!drag)return;const tap=e&&e.type==="pointerup"&&Math.abs(e.clientX-drag.sx)<6&&Math.abs(e.clientY-drag.sy)<6;if(tap){drag=null;stg.classList.remove("drag");const el=document.elementFromPoint(e.clientX,e.clientY);const k=cards.indexOf(el&&el.closest(".cc"));const i=k<0?((Math.round(pos)%N)+N)%N:k;if(Math.abs(rel(i))<.5)lbx(srcs,i,label);else target=Math.round(pos)+Math.round(rel(i));return}drag=null;stg.classList.remove("drag");if(reduce){vel=0;target=Math.round(pos)}else if(Math.abs(vel)<.004)target=Math.round(pos)};
+  stg.addEventListener("pointerup",up);stg.addEventListener("pointercancel",up);
+  stg.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lbx(srcs,((Math.round(pos)%N)+N)%N,label)}if(e.key==="ArrowRight"){e.preventDefault();go(1)}if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}});
+  root.querySelectorAll(".arr").forEach(b=>b.onclick=()=>go(+b.dataset.d));
+  th.forEach(b=>b.onclick=()=>{stopAuto();vel=0;const i=+b.dataset.i;target=Math.round(pos)+rel(i)});
+  const ro=new ResizeObserver(()=>{size();draw()});ro.observe(stg);size();draw();raf=requestAnimationFrame(tick);
+  const stop=()=>{cancelAnimationFrame(raf);ro.disconnect()};return stop;
 }
 const frames=c=>c.g.map(i=>c.ph[i]).filter(Boolean);
 const G360=(()=>{const L=C.filter(c=>c.g.length>=5);return [...L.filter(c=>c.dest),...L.filter(c=>!c.dest)].slice(0,3)})();
 let stopHome=null,homeCar=G360[0]?.id;
-const renderHome360=()=>{if(!G360.length)return;stopHome&&stopHome();const c=by(homeCar);stopHome=viewer($("homeViewer"),frames(c),name(c));
+const renderHome360=()=>{if(!G360.length)return;stopHome&&stopHome();const c=by(homeCar);stopHome=flow($("homeViewer"),frames(c),name(c),{auto:1});
   $("scName").textContent=name(c)+(c.y?" "+c.y:"");$("scPrice").textContent=eu(c.p);
   $("g360cars").innerHTML=(G360.length>1?G360.map(x=>`<button class="chip" aria-pressed="${x.id===homeCar}" data-id="${x.id}">${esc(name(x))}</button>`).join(""):"")+`<a class="btn or" href="#coche-${c.id}">Ver ficha</a>`;};
 $("g360cars").onclick=e=>{const b=e.target.closest("button");if(b){homeCar=b.dataset.id;renderHome360()}};
@@ -308,16 +319,15 @@ const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","
 let stopF=null;
 function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
   stopF&&stopF();stopF=null;
-  const fotos=c.ph.length?c.ph:[null];
-  const has360=c.g.length>=5;
+  // una sola galería: primero la vuelta al coche en orden de giro y luego el resto (interior, maletero…)
+  const vuelta=c.g.length>=5?frames(c):[];
+  const fotos=c.ph.length?[...vuelta,...c.ph.filter(f=>!vuelta.includes(f))]:[null];
   const sims=C.filter(x=>x.id!==c.id).sort((a,b)=>Math.abs(a.p-c.p)-Math.abs(b.p-c.p)).slice(0,4);
   const kv=[["Año",c.y],["Kilómetros",c.km==null?"Consultar":th(c.km)],["Potencia",c.cv?c.cv+" cv":null],["Combustible",c.f],["Cambio",c.t],["Etiqueta",c.e||"Consultar"],["Carrocería",c.c],["Consumo",c.consT]].filter(x=>x[1]!=null&&x[1]!=="");
   $("vFicha").innerHTML=`<section class="band ficha"><div class="wrap">
   <a class="back" href="#stock">${IC.back} Todos los coches</a>
   <div class="fg"><div>
-    ${has360?'<div id="fv"></div><h3 style="margin:26px 0 12px">Fotos</h3>':""}
-    <div id="fp"><div class="gal" id="gal">${fotos.map((f,i)=>`<img ${pic(f,1024,"(max-width:900px) 100vw, 60vw")} alt="${esc(name(c))}, foto ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>
-    ${fotos.length>1?`<div class="thumbs" id="thumbs">${fotos.map((f,i)=>`<button class="${i?"":"on"}" data-i="${i}" aria-label="Foto ${i+1}"><img src="${purl(f,320)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
+    <div id="fv"></div>
     ${textos(c)}
   </div>
   <aside class="side">
@@ -349,10 +359,7 @@ function ficha(id){const c=by(id);if(!c){location.hash="stock";return}
   </div></section>
   <div class="mbar"><span class="price">${eu(c.p)}</span><a class="btn wa" href="${wa("Hola, me interesa el "+name(c)+(c.y?" de "+c.y:"")+" ("+eu(c.p)+"). ¿Sigue disponible?")}">${IC.wa} WhatsApp</a></div>`;
   agenda(c);
-  const gal=$("gal");
-  if($("thumbs")){$("thumbs").onclick=e=>{const b=e.target.closest("button");if(!b)return;gal.scrollTo({left:gal.clientWidth*+b.dataset.i,behavior:reduce?"auto":"smooth"})};
-  gal.addEventListener("scroll",()=>{const i=Math.round(gal.scrollLeft/gal.clientWidth);[...$("thumbs").children].forEach((x,k)=>x.classList.toggle("on",k===i))},{passive:true});}
-  if(has360)stopF=viewer($("fv"),frames(c),name(c));
+  stopF=flow($("fv"),fotos,name(c));
   initExtras(c);
 }
 

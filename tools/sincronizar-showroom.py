@@ -49,6 +49,7 @@ s = re.sub(r'©\s*20\d\d', '© {{ANIO}}', s)
 s = re.sub(r'https://www\.google\.com/maps/dir/\?api=1&amp;destination=[^"]*', '{{MAPS}}', s)
 s = s.replace('href="#propuestas"', 'href="#privacidad"')
 s = re.sub(r'\s*\(Prototipo[^)]*\)', '', s)
+s = re.sub(r'\s*<main id="vCf".*?</main>', '', s, flags=re.S)  # página de prueba del carrusel: solo en el prototipo
 # datos del negocio
 for a, b in [("Multiservice Car", "{{NOMBRE}}"), ("Carrer Enclusa, 169", "{{DIRECCION}}"), ("08292", "{{CP}}"), ("624 00 20 94", "{{TELF}}"),
              ("+34624002094", "+34{{TEL}}"), ("https://www.instagram.com/mcesparreguera/", "https://www.instagram.com/{{IG}}/"), ("@mcesparreguera", "@{{IG}}"), ("34624002094", "{{WA}}")]:
